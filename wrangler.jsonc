@@ -12,7 +12,7 @@
   },
   "ai": { "binding": "AI" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "varric-leads", "database_id": "REPLACE_ON_DEPLOY" }
+    { "binding": "DB", "database_name": "varric-leads", "database_id": "4d41021e-b39f-47b1-8d30-3f59b1166761" }
   ],
   "vars": {
     "LEAD_WEBHOOK_URL": ""
