@@ -184,7 +184,7 @@ export default function Nav() {
         </nav>
       </div>
 
-      <div ref={overlay} id="menu-movil" role="dialog" aria-modal="true" aria-label="Menú"
+      <div ref={overlay} id="menu-movil" role="dialog" aria-modal={open ? true : undefined} aria-hidden={open ? undefined : true} aria-label="Menú"
         className="fixed inset-0 z-[1] flex flex-col bg-ink px-5 pb-8 pt-24 lg:hidden"
         style={{ visibility: "hidden", clipPath: "inset(0% 0% 100% 0%)" }}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_50%_at_100%_0%,color-mix(in_oklab,var(--color-gold)_14%,transparent),transparent)]" />
