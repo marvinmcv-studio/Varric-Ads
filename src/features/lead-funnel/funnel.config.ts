@@ -143,5 +143,8 @@ export function isQualified(q?: Qualification | null): boolean {
   return !!q && qualifiedBudgets.includes(q.budget) && qualifiedAuthority.includes(q.authority) && qualifiedUrgency.includes(q.urgency);
 }
 
-export const fmtUSD = (n: number) =>
-  new Intl.NumberFormat("es-BO", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Math.round(n));
+/** "US$1.000" — dot thousands separator (es-BO/PY convention), no decimals. */
+export const fmtUSD = (n: number) => {
+  const v = Math.round(Number.isFinite(n) ? n : 0);
+  return (v < 0 ? "-" : "") + "US$" + Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+};
