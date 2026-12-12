@@ -21,6 +21,9 @@ export function initMotion(): Lenis | null {
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
   setupReveals();
+  // Web fonts land after ScrollTrigger measures; re-measure once they settle.
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  window.setTimeout(() => ScrollTrigger.refresh(), 1200);
   return lenis;
 }
 

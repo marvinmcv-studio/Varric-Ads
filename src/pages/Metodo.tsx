@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { gsap, prefersReducedMotion } from "../lib/motion";
 import { useGsap } from "../lib/useIsomorphicGsap";
 import { AutoVideo, Reel } from "../components/media/Video";
-import { CtaClose, MaskLines, useRefreshOnFonts } from "./services/shared";
+import { MaskLines, useRefreshOnFonts } from "./services/shared";
 import RoasMeter from "./services/RoasMeter";
 import ProcessTimeline from "./services/ProcessTimeline";
 import RoasCheck from "./services/RoasCheck";
@@ -92,8 +92,6 @@ export default function Metodo() {
       <TooSoon />
       <ProcessTimeline />
       <RoasCheck />
-      <CtaClose from="metodo" headline={<MaskLines lines={["Primero el 1:3.", "*Después* escalamos."]} />}
-        video={{ src: "/media/wide/oficina.mp4", poster: "/media/wide/oficina.jpg" }} />
     </>
   );
 }

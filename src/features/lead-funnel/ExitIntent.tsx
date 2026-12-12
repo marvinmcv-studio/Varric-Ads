@@ -10,6 +10,7 @@ import { emit, EVT } from "../../lib/events";
 import { track } from "../../lib/analytics";
 import { gsap, getLenis, prefersReducedMotion } from "../../lib/motion";
 import { KEYS, isLeadCaptured, readJSON, writeJSON } from "./storage";
+import { useRouter } from "../../router/Router";
 import { Accent, IconArrow, IconClose, withPeriod } from "./ui";
 
 const MIN_DWELL_MS = 6000;
@@ -28,8 +29,14 @@ export default function ExitIntent() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+  // Route changes reset scroll programmatically (and the curtain covers the page): never read those as "exit".
+  const { path, transitioning } = useRouter();
+  const quietUntil = useRef(0);
+  const resetDepth = useRef<() => void>(() => {});
+  useEffect(() => { quietUntil.current = Date.now() + 2000; resetDepth.current(); }, [path, transitioning]);
 
   const trigger = useCallback(() => {
+    if (Date.now() < quietUntil.current) return;
     if (readJSON<boolean>("session", KEYS.exitShown) || isLeadCaptured()) return;
     const audit = document.getElementById("auditoria");
     if (audit) {
@@ -57,9 +64,15 @@ export default function ExitIntent() {
     let maxDepth = 0;
     let lastY = window.scrollY;
     let lastT = performance.now();
+    let lastTouch = 0; // only finger-driven scrolls count (not router resets, anchors or popstate restores)
+    resetDepth.current = () => { maxDepth = 0; lastY = window.scrollY; lastT = performance.now(); };
+    const onTouch = () => { lastTouch = performance.now(); };
+    const onPop = () => { quietUntil.current = Date.now() + 2000; };
+    window.addEventListener("popstate", onPop);
     const onScroll = () => {
       const y = window.scrollY;
       const now = performance.now();
+      if (now - lastTouch > 1200 || Date.now() < quietUntil.current) { lastY = y; lastT = now; return; }
       const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       maxDepth = Math.max(maxDepth, y / docH);
       const dy = lastY - y; // positive = scrolling up
@@ -70,10 +83,18 @@ export default function ExitIntent() {
     };
 
     if (fine) document.addEventListener("mouseout", onOut);
-    else window.addEventListener("scroll", onScroll, { passive: true });
+    else {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("touchmove", onTouch, { passive: true });
+      window.addEventListener("touchend", onTouch, { passive: true });
+    }
     return () => {
       document.removeEventListener("mouseout", onOut);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", onTouch);
+      window.removeEventListener("popstate", onPop);
+      resetDepth.current = () => {};
     };
   }, [trigger]);
 

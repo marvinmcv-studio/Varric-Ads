@@ -4,7 +4,7 @@ import { gsap, prefersReducedMotion, scrollToTarget } from "../lib/motion";
 import { useGsap } from "../lib/useIsomorphicGsap";
 import { agency } from "../content/cases";
 import { AutoVideo, Reel } from "../components/media/Video";
-import { CtaClose, MaskLines, useRefreshOnFonts } from "./services/shared";
+import { MaskLines, useRefreshOnFonts } from "./services/shared";
 import PillarsSequence from "./services/PillarsSequence";
 import IncludedList from "./services/IncludedList";
 import "./services/services.css";
@@ -168,8 +168,6 @@ export default function Servicios() {
       <IncludedList />
       <Bailando />
       <Temporada />
-      <CtaClose from="servicios" headline={<MaskLines lines={["Un sistema sólido.", "Resultados *predecibles*."]} />}
-        video={{ src: "/media/wide/reunion.mp4", poster: "/media/wide/reunion.jpg" }} />
     </>
   );
 }
