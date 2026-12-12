@@ -118,7 +118,7 @@ export default function AkiraPhoneScene() {
   }, []);
 
   return (
-    <section ref={root} id="akira-demo" aria-labelledby="akira-demo-h" className="akira-scene relative bg-ink">
+    <section ref={root} id="akira-demo" data-sticky-hide aria-labelledby="akira-demo-h" className="akira-scene relative bg-ink">
       <h2 id="akira-demo-h" className="sr-only">Una conversación de ejemplo con Akira, paso a paso</h2>
       <div data-stage className="akira-scene-stage container-x px-[clamp(1.25rem,5vw,4rem)]">
         {/* The argument */}

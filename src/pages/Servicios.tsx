@@ -37,7 +37,7 @@ function Hero() {
           </p>
         </div>
       </div>
-      <div className="sh-frame relative mt-12 aspect-[4/5] overflow-hidden bg-ink-3 sm:aspect-[16/10] md:mt-16 lg:aspect-[16/8]">
+      <div className="sh-frame relative mt-12 aspect-[4/3] overflow-hidden bg-ink-3 sm:aspect-[16/10] md:mt-16 lg:aspect-[16/8]">
         <AutoVideo src="/media/wide/sofa.mp4" poster="/media/wide/sofa.jpg" label="Diego Avilés, asesor inmobiliario y cliente de Varric, en el sofá rojo"
           className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-ink/90 to-transparent" aria-hidden="true" />

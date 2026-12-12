@@ -11,14 +11,14 @@ const checks = ["Qué está fallando.", "Qué podés cambiar.", "Qué tenés que
 
 export default function OfertaVisual({ active }: { active: boolean }) {
   return (
-    <figure className="ov relative mx-auto aspect-[5/4] w-full max-w-[40rem]" aria-label="Nuestra propia oferta: auditoría total de tu cuenta en 30 minutos, gratis">
+    <figure className="ov relative mx-auto w-full max-w-[40rem] pt-[16%]" aria-label="Nuestra propia oferta: auditoría total de tu cuenta en 30 minutos, gratis">
       {/* founder reel, tilted behind the box */}
-      <div className="ov-reel absolute right-[2%] top-[-4%] w-[34%] rotate-[5deg] overflow-hidden rounded-[1.1rem] bg-ink-3 shadow-[0_30px_60px_-30px_#0009]">
+      <div className="ov-reel absolute right-[2%] top-0 w-[34%] rotate-[5deg] overflow-hidden rounded-[1.1rem] bg-ink-3 shadow-[0_30px_60px_-30px_#0009]">
         <PlayWhen active={active} src="/media/reels/auditoria-30min.mp4" poster="/media/reels/auditoria-30min.jpg" className="aspect-[9/16] w-full object-cover" />
       </div>
 
       {/* the offer box */}
-      <div className="ov-box absolute bottom-0 left-0 w-[78%] rounded-[1.4rem] bg-ink p-[clamp(1.25rem,3vw,2.25rem)] text-bone shadow-[0_40px_80px_-40px_#000c]">
+      <div className="ov-box relative z-[1] w-[80%] rounded-[1.4rem] bg-ink p-[clamp(1.25rem,3vw,2.25rem)] text-bone shadow-[0_40px_80px_-40px_#000c]">
         <div className="flex items-start justify-between gap-4">
           <VMark className="h-7 w-auto text-gold" strokeWidth={5} />
           <span className="ov-stamp rotate-[-6deg] rounded-full border-2 border-gold px-4 py-1 font-display text-2xl leading-none tracking-wide text-gold">Gratis</span>

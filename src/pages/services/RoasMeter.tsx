@@ -123,7 +123,7 @@ export default function RoasMeter() {
             {/* 1:3 floor marker */}
             <g className="rm-floor" style={{ opacity: 1 }}>
               <line x1={lx1} y1={ly1} x2={lx2} y2={ly2} stroke="var(--color-gold-hi)" strokeWidth={3} />
-              <text x={fx - 6} y={fy - 4} textAnchor="end" className="fill-gold-hi" fontSize={11} fontWeight={700} letterSpacing="0.06em">PISO PARA ESCALAR</text>
+              <text x={fx} y={fy - 8} textAnchor="middle" className="fill-gold-hi" fontSize={11} fontWeight={700} letterSpacing="0.06em">PISO PARA ESCALAR</text>
             </g>
             {/* needle */}
             <g className="rm-needle" style={{ transformOrigin: `${C.x}px ${C.y}px`, transformBox: "view-box", transform: `rotate(${(targetRoas / MAX) * 180}deg)` }}>

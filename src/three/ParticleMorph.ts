@@ -47,8 +47,9 @@ const CAM_Z = 10;
 
 export function createParticleMorph(container: HTMLElement, opts: ParticleMorphOptions): ParticleMorphHandle {
   const renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
-  // Page ink (#0a0908) expressed in linear working space, slightly under so the dust haze lands on ink.
-  renderer.setClearColor(new Color().setRGB(0.0022, 0.0019, 0.0016, LinearSRGBColorSpace), 1);
+  // three converts the clear colour to the output space even when clearing the composer's linear target,
+  // and OutputPass encodes again — so pass ink pre-decoded twice (≈ #0a0908 on screen once the dust haze adds up).
+  renderer.setClearColor(new Color().setRGB(0.00016, 0.00014, 0.00012, LinearSRGBColorSpace), 1);
   const dpr = Math.min(window.devicePixelRatio || 1, opts.lite ? 1.5 : 1.75);
   renderer.setPixelRatio(dpr);
   const canvas = renderer.domElement;

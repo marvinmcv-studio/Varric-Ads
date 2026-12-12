@@ -38,7 +38,7 @@ export default function OptimizacionVisual() {
                   {row.cells.map((c, ci) => {
                     const key = table.head[ci] === "Compras" || table.head[ci] === "Costo por compra";
                     return (
-                      <td key={ci} data-tick={c} className={`px-3 py-3.5 text-right tabular-nums ${key ? (ri === 1 ? "font-medium text-gold-hi" : "text-bone") : "text-mute"}`}>{c}</td>
+                      <td key={ci} data-tick={c} className={`whitespace-nowrap px-3 py-3.5 text-right tabular-nums ${key ? (ri === 1 ? "font-medium text-gold-hi" : "text-bone") : "text-mute"}`}>{c}</td>
                     );
                   })}
                 </tr>

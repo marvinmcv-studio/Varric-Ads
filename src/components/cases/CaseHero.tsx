@@ -44,8 +44,10 @@ export default function CaseHero({ c }: { c: CaseStudy }) {
       gsap.to("[data-hero-copy]", { yPercent: -18, autoAlpha: 0.2, ease: "none", scrollTrigger: { trigger: root.current, start: "30% top", end: "bottom top", scrub: true } });
     } else {
       tl.fromTo("[data-hero-reel]", { clipPath: "inset(100% 0% 0% 0% round 1.75rem)", y: 60 }, { clipPath: "inset(0% 0% 0% 0% round 1.75rem)", y: 0, duration: 1.6 }, 0.25)
-        .fromTo("[data-hero-still]", { autoAlpha: 0, y: 90, rotate: -10 }, { autoAlpha: 1, y: 0, rotate: -5, duration: 1.6 }, 0.5);
-      gsap.to("[data-hero-still]", { yPercent: -22, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
+        ;
+      const still = root.current?.querySelector("[data-hero-still]");
+      if (still) tl.fromTo(still, { autoAlpha: 0, y: 90, rotate: -10 }, { autoAlpha: 1, y: 0, rotate: -5, duration: 1.6 }, 0.5);
+      if (still) gsap.to(still, { yPercent: -22, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
       gsap.to("[data-hero-backdrop]", { yPercent: 12, ease: "none", scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true } });
     }
     tl.fromTo("[data-hero-fade]", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.08 }, 0.55);

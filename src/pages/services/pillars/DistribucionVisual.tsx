@@ -36,9 +36,9 @@ function MessageBar({ label = "Enviar mensaje de WhatsApp", tone = "light" }: { 
 
 export default function DistribucionVisual({ active }: { active: boolean }) {
   return (
-    <figure className="dv relative mx-auto aspect-[6/5] w-full max-w-[44rem]" aria-label="Un mismo anuncio patrocinado en Facebook, Instagram y TikTok">
+    <figure className="dv relative mx-auto aspect-[4/5] w-full max-w-[44rem] sm:aspect-[6/5]" aria-label="Un mismo anuncio patrocinado en Facebook, Instagram y TikTok">
       {/* Facebook feed post */}
-      <div className="dv-phone dv-fb absolute left-0 top-[16%] z-[1] w-[34%] -rotate-[5deg]">
+      <div className="dv-phone dv-fb absolute left-0 top-[16%] z-[1] hidden w-[34%] sm:block -rotate-[5deg]">
         <div className="overflow-hidden rounded-[1.3rem] border-[5px] border-ink bg-[#fbf8f2] shadow-[0_30px_60px_-30px_#0008]">
           <div className="flex items-center justify-between px-2.5 py-2"><Handle /><Icon name="more" className="size-4 text-ink" /></div>
           <p className="px-2.5 pb-2 text-[0.64rem] leading-snug text-ink">Dejá de gastar en improvisación. Comenzá a invertir en resultados.</p>
@@ -50,7 +50,7 @@ export default function DistribucionVisual({ active }: { active: boolean }) {
       </div>
 
       {/* Instagram reel (hero phone) */}
-      <div className="dv-phone dv-ig absolute left-1/2 top-0 z-[3] w-[40%] -translate-x-1/2">
+      <div className="dv-phone dv-ig absolute left-[3%] top-0 z-[3] w-[56%] sm:left-1/2 sm:w-[40%] sm:-translate-x-1/2">
         <div className="relative overflow-hidden rounded-[1.8rem] border-[6px] border-ink bg-ink shadow-[0_40px_80px_-30px_#000a]">
           <Playlist active={active} items={lists.instagram} every={7000} className="block aspect-[9/17] w-full object-cover" />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-ink/70 to-transparent p-3"><Handle dark /><Icon name="more" className="size-4 text-bone" /></div>
@@ -61,7 +61,7 @@ export default function DistribucionVisual({ active }: { active: boolean }) {
       </div>
 
       {/* TikTok */}
-      <div className="dv-phone dv-tt absolute right-0 top-[12%] z-[2] w-[33%] rotate-[5deg]">
+      <div className="dv-phone dv-tt absolute right-0 top-[12%] z-[2] w-[46%] sm:w-[33%] rotate-[5deg]">
         <div className="relative overflow-hidden rounded-[1.5rem] border-[5px] border-ink bg-ink shadow-[0_30px_60px_-30px_#0009]">
           <Playlist active={active} items={lists.tiktok} every={8000} className="block aspect-[9/17] w-full object-cover" />
           <div className="absolute bottom-16 right-2 flex flex-col items-center gap-3 text-bone"><Icon name="heart" className="size-5" /><Icon name="comment" className="size-5" /><Icon name="share" className="size-5" /></div>

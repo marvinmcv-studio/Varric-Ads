@@ -9,11 +9,13 @@ import { emit, EVT } from "../../lib/events";
 import { track } from "../../lib/analytics";
 import { LEAD_CAPTURED_EVENT, isLeadCaptured } from "./storage";
 import { IconArrow } from "./ui";
+import { useRouter } from "../../router/Router";
 
 export default function StickyCta() {
   const [pastHero, setPastHero] = useState(false);
   const [auditVisible, setAuditVisible] = useState(false);
   const [captured, setCaptured] = useState(isLeadCaptured);
+  const { path } = useRouter(); // re-bind observers after every page swap (this component outlives pages)
 
   useEffect(() => {
     let raf = 0;
@@ -30,11 +32,17 @@ export default function StickyCta() {
     const onCaptured = () => setCaptured(true);
     window.addEventListener(LEAD_CAPTURED_EVENT, onCaptured);
 
+    // Hide over the calculator (#auditoria) and over pinned showpieces that opt out with [data-sticky-hide].
     let io: IntersectionObserver | null = null;
-    const target = document.getElementById("auditoria");
-    if (target && "IntersectionObserver" in window) {
-      io = new IntersectionObserver(([e]) => setAuditVisible(e.isIntersecting), { rootMargin: "0px 0px -20% 0px" });
-      io.observe(target);
+    const targets = [document.getElementById("auditoria"), ...Array.from(document.querySelectorAll<HTMLElement>("[data-sticky-hide]"))]
+      .filter((t): t is HTMLElement => !!t);
+    if (targets.length && "IntersectionObserver" in window) {
+      const visible = new Set<Element>();
+      io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+        setAuditVisible(visible.size > 0);
+      }, { rootMargin: "0px 0px -20% 0px" });
+      targets.forEach((t) => io!.observe(t));
     }
     return () => {
       if (raf) cancelAnimationFrame(raf);
@@ -43,7 +51,7 @@ export default function StickyCta() {
       window.removeEventListener(LEAD_CAPTURED_EVENT, onCaptured);
       io?.disconnect();
     };
-  }, []);
+  }, [path]);
 
   const show = pastHero && !auditVisible && !captured;
   const open = () => {

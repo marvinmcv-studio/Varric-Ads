@@ -126,7 +126,7 @@ export default function PillarsSequence() {
             <article key={p.name} aria-labelledby={`pl-h-${i}`}
               className={`pl-panel overflow-hidden ${light ? "theme-light" : "bg-ink text-bone"} ${i > 0 ? "border-t border-line lg:border-0" : ""}`}>
               <div className="pl-inner container-x grid items-center gap-12 px-5 pb-20 pt-24 md:px-10 lg:grid-cols-12 lg:gap-10 lg:pb-28 lg:pt-28">
-                <div className="lg:col-span-5">
+                <div className="min-w-0 lg:col-span-5">
                   <p className="overflow-hidden" aria-hidden="true">
                     <span className={`pl-num stat block ${light ? "text-ink" : "text-bone"}`}>{n}</span>
                   </p>
@@ -139,7 +139,7 @@ export default function PillarsSequence() {
                     {link && <TextLink to={link.to} className={`mt-1 text-sm ${light ? "text-ink decoration-gold-ink" : "text-bone decoration-gold"}`}>{link.label}</TextLink>}
                   </div>
                 </div>
-                <div className="pl-visual lg:col-span-7">
+                <div className="pl-visual min-w-0 lg:col-span-7">
                   <Visual active={active === i} />
                 </div>
               </div>

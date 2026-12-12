@@ -100,6 +100,7 @@ export default function Hero() {
         .to(st, { morph: 2, duration: 3 }, 5)
         .to(copy.current, { autoAlpha: 0, y: -60, duration: 1.4, ease: "power1.in" }, 5)
         .to(q("[data-cap='2']"), { autoAlpha: 0, y: -14, duration: 0.7 }, 5)
+        .to(q("[data-scrim]"), { autoAlpha: 0, duration: 1.6 }, 5.2)
         // the V fills with footage
         .fromTo(layer.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, 8.4)
         .fromTo(q("[data-edge]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 8.4)
@@ -210,7 +211,7 @@ export default function Hero() {
         )}
 
         {/* Readability scrim for the headline over the particles. */}
-        {!isStatic && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_38%,color-mix(in_oklab,var(--color-ink)_88%,transparent)_62%)] md:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-ink)_72%,transparent)_0%,transparent_52%)]" />}
+        {!isStatic && <div data-scrim aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_38%,color-mix(in_oklab,var(--color-ink)_88%,transparent)_62%)] md:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-ink)_72%,transparent)_0%,transparent_52%)]" />}
 
         <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col px-5 pb-7 pt-24 md:px-10 md:pb-10 md:pt-28">
           <div ref={copy} className="mt-auto md:my-auto md:max-w-[min(58%,50rem)]">
@@ -253,7 +254,7 @@ export default function Hero() {
         {/* Finale: the manifesto over the full-bleed footage. */}
         {!isStatic && (
           <div data-final className="pointer-events-none absolute inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[1440px] px-5 pb-10 md:px-10 md:pb-16">
-            <p className="display max-w-[14ch] text-[clamp(3rem,12vw,4.5rem)] md:text-[clamp(4rem,8vw,7.5rem)]">
+            <p className="display max-w-[22ch] text-[clamp(3rem,12vw,4.5rem)] md:text-[clamp(4rem,8vw,7.5rem)]">
               <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">El marketing de verdad</span></span>
               <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">no se ve bonito.</span></span>
               <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">Se mide en <em>ventas.</em></span></span>
