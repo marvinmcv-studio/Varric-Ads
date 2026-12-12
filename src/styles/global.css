@@ -16,9 +16,12 @@
   --color-gold-lo: #7d6826;      /* gold shadow */
   --color-loss: #e5484d;         /* money lost / danger */
   --color-win: #46a758;          /* money won / qualified */
+  --color-cream: #f3eee4;        /* light editorial sections (their architecture carousel) */
+  --color-cream-2: #e8e1d3;
+  --color-gold-ink: #8a6d1c;     /* gold on cream (AA on cream for large text) */
 
-  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-display: "Bebas Neue", "Oswald", ui-sans-serif, system-ui, sans-serif; /* their carousels: tall condensed caps */
+  --font-serif: "Bebas Neue", ui-sans-serif, sans-serif; /* serif retired in v2 — alias kept so old classes do not break */
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
@@ -33,6 +36,8 @@
   .lenis.lenis-stopped { overflow: hidden; }
   body { font-family: var(--font-sans); overflow-x: clip; }
   ::selection { background: var(--color-gold); color: var(--color-ink); }
+  html { scrollbar-color: var(--color-gold-lo) var(--color-ink); caret-color: var(--color-gold); }
+  a { text-underline-offset: 0.22em; }
   :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; border-radius: 4px; }
 }
 
@@ -41,23 +46,35 @@
   .section { position: relative; padding-block: clamp(5rem, 12vw, 10rem); padding-inline: clamp(1.25rem, 5vw, 4rem); }
   .container-x { max-width: 1280px; margin-inline: auto; }
 
-  /* Eyebrow label: "— 01 / EL PROBLEMA" */
-  .eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-gold); }
+  /* v2 TYPE SYSTEM — mirrors their carousels: tall condensed caps, 1–2 words in gold (wrap in <em>), end with a period.
+     No eyebrows / kickers / section numbers / mono labels above headings. */
+  .eyebrow { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; color: var(--color-mute); } /* deprecated: do not use in new code */
+  .display { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: -0.005em; line-height: 0.86; font-size: clamp(3.6rem, 11vw, 11rem); }
+  .h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: -0.005em; line-height: 0.88; font-size: clamp(3.2rem, 8.5vw, 8.5rem); }
+  .h2 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0; line-height: 0.9; font-size: clamp(2.6rem, 6vw, 5.75rem); }
+  .h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.95; font-size: clamp(1.8rem, 3vw, 2.75rem); }
+  .display em, .h1 em, .h2 em, .h3 em { font-style: normal; font-family: inherit; text-transform: inherit; letter-spacing: inherit; color: var(--color-gold); }
+  .theme-light .display em, .theme-light .h1 em, .theme-light .h2 em, .theme-light .h3 em { color: var(--color-gold-ink); }
+  .lead { font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.6; color: var(--color-mute); max-width: 58ch; }
+  .rule { display: block; width: 3.5rem; height: 3px; background: var(--color-gold); } /* the short gold rule under numerals, from their carousels */
+  .stat { font-family: var(--font-display); line-height: 0.85; letter-spacing: -0.01em; } /* big numerals: Bebas, not mono */
+  .data { font-family: var(--font-mono); font-variant-numeric: tabular-nums; } /* ONLY for tables/measurements */
 
-  /* Display headline: wide uppercase Montserrat. Wrap accent words in <em> for gold serif italic. */
-  .display { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.95; }
-  .display em, .h2 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--color-gold-hi); }
-  .h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.015em; line-height: 1; font-size: clamp(2rem, 5.2vw, 4.25rem); }
-  .lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.6; color: var(--color-mute); max-width: 60ch; }
+  /* Light editorial surface for rhythm (cream, ink text). */
+  .theme-light { background: var(--color-cream); color: var(--color-ink); }
+  .theme-light .lead { color: #4a453c; }
+  .theme-light .card { background: #fffdf8; border-color: var(--color-cream-2); }
+  .theme-light .btn-ghost { border-color: #cfc6b4; color: var(--color-ink); background: transparent; }
+  .theme-light .btn-ghost:hover { border-color: var(--color-gold-ink); color: var(--color-gold-ink); }
 
   /* Buttons — pill, Rox-style */
   .btn { display: inline-flex; align-items: center; gap: 0.75rem; border-radius: 999px; padding: 1rem 1.6rem; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.01em; transition: transform .4s var(--ease-out-expo), background-color .3s, color .3s, box-shadow .4s; will-change: transform; }
-  .btn-gold { background: linear-gradient(180deg, var(--color-gold-hi), var(--color-gold)); color: var(--color-ink); box-shadow: 0 0 0 1px #00000040 inset, 0 10px 40px -10px #c1a34199; }
-  .btn-gold:hover { box-shadow: 0 0 0 1px #00000040 inset, 0 16px 60px -8px #c1a341cc; }
+  .btn-gold { background: var(--color-gold); color: var(--color-ink); box-shadow: 0 12px 28px -14px #00000099; }
+  .btn-gold:hover { background: var(--color-gold-hi); box-shadow: 0 18px 36px -16px #000000b3; }
   .btn-ghost { border: 1px solid var(--color-line); color: var(--color-bone); background: #ffffff05; backdrop-filter: blur(8px); }
   .btn-ghost:hover { border-color: var(--color-gold); color: var(--color-gold-hi); }
 
-  .card { background: linear-gradient(180deg, var(--color-ink-3), var(--color-ink-2)); border: 1px solid var(--color-line); border-radius: 1.5rem; }
+  .card { background: var(--color-ink-2); border: 1px solid var(--color-line); border-radius: 1.25rem; }
   .hairline { height: 1px; background: linear-gradient(90deg, transparent, var(--color-gold-lo), transparent); }
   .grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); mix-blend-mode: overlay; }
 
@@ -68,7 +85,7 @@
 }
 
 /* Reveal helper: elements with [data-reveal] start hidden only when JS+motion are enabled */
-html.js-motion [data-reveal] { opacity: 0; transform: translateY(28px); }
+html.js-motion [data-reveal]:not([data-revealed]) { opacity: 0; transform: translateY(28px); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

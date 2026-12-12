@@ -20,18 +20,29 @@ export function initMotion(): Lenis | null {
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((t) => lenis?.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
-  // Generic reveal for any [data-reveal] element (stagger via data-reveal-delay in seconds)
-  ScrollTrigger.batch("[data-reveal]", {
-    start: "top 88%",
-    once: true,
-    onEnter: (els) =>
-      gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08,
-        delay: (_i: number, el: Element) => Number((el as HTMLElement).dataset.revealDelay ?? 0) }),
-  });
+  setupReveals();
   return lenis;
 }
 
 export const getLenis = () => lenis;
+
+let revealTriggers: ScrollTrigger[] = [];
+/** (Re)binds the generic fade-up for [data-reveal] elements not yet revealed. Called on init and after every page swap. */
+export function setupReveals() {
+  if (!lenis) return;
+  revealTriggers.forEach((t) => t.kill());
+  const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])"));
+  if (!els.length) { revealTriggers = []; return; }
+  revealTriggers = ScrollTrigger.batch(els, {
+    start: "top 88%",
+    once: true,
+    onEnter: (batch) => {
+      batch.forEach((el) => el.setAttribute("data-revealed", ""));
+      gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08,
+        delay: (_i: number, el: Element) => Number((el as HTMLElement).dataset.revealDelay ?? 0) });
+    },
+  });
+}
 
 /** Smooth-scroll to a selector or element; falls back to native. */
 export function scrollToTarget(target: string | HTMLElement, offset = -24) {
@@ -42,6 +53,7 @@ export function scrollToTarget(target: string | HTMLElement, offset = -24) {
 /** Re-scan [data-reveal] after a component mounts late (call in useEffect). */
 export function refreshReveals() {
   if (!lenis) return;
+  setupReveals();
   ScrollTrigger.refresh();
 }
 

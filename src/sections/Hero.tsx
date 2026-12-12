@@ -12,7 +12,6 @@ import SplitHeadline from "../components/SplitHeadline";
 import MagneticButton from "../components/MagneticButton";
 import Marquee from "../components/Marquee";
 import Preloader, { onSiteLoaded } from "../components/Preloader";
-import Cursor from "../components/Cursor";
 import { hasWebGL, particleBudget } from "../three/webgl";
 import type { MorphState, ParticleMorphHandle } from "../three/ParticleMorph";
 
@@ -187,7 +186,6 @@ export default function Hero() {
   return (
     <>
       <Preloader />
-      <Cursor />
       <section ref={root} id="top" aria-labelledby="hero-title"
         className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink">
         {/* Ambient gold glow — always on; stronger stand-in when WebGL is unavailable. */}
