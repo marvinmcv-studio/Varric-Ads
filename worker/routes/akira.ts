@@ -9,7 +9,7 @@
 import type { Env } from "../env";
 import { json } from "../env";
 import type { AkiraAction, AkiraMessage, AkiraRequest, Authority, BudgetBand, LeadPayload, Urgency } from "../../src/features/lead-funnel/types";
-import { hashIp, storeLead } from "./capture";
+import { hashIp, normalizeWhatsapp, storeLead } from "./capture";
 import { isQualified, brand } from "../../src/features/lead-funnel/funnel.config";
 import { createSseParser, createTagFilter, extractToken, stripTags } from "../../src/features/akira/akira.protocol";
 
@@ -159,6 +159,69 @@ async function saveLead(req: Request, env: Env, ctx: ExecutionContext, lead: Aki
   }
 }
 
+// ── Lead safety net ──
+// The model is told to emit [[LEAD:{...}]], but LLMs sometimes forget the tag while still promising a call-back.
+// If a visitor wrote a phone number and no tag came through, extract the lead with a structured (JSON-schema)
+// call and save it ourselves — a promised call-back must never be lost. Deduped per WhatsApp for 24h.
+const PHONE_RE = /\+?\d[\d\s\-().]{6,18}\d/g;
+
+function findWhatsapp(messages: AkiraMessage[]): string | null {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role !== "user") continue;
+    for (const m of messages[i].content.match(PHONE_RE) ?? []) {
+      const n = normalizeWhatsapp(m);
+      if (n) return n;
+    }
+  }
+  return null;
+}
+
+const LEAD_SCHEMA = {
+  type: "object",
+  properties: {
+    name: { type: "string" },
+    business: { type: "string" },
+    budget: { type: "string", enum: [...BUDGETS, "unknown"] },
+    authority: { type: "string", enum: [...AUTHORITIES, "unknown"] },
+    urgency: { type: "string", enum: [...URGENCIES, "unknown"] },
+  },
+  required: ["name", "budget", "authority", "urgency"],
+};
+
+async function extractLead(env: Env, messages: AkiraMessage[], whatsapp: string): Promise<AkiraLead> {
+  const convo = messages.filter((m) => m.role === "user").map((m) => `- ${m.content}`).join("\n").slice(-4000);
+  let o: Record<string, unknown> = {};
+  try {
+    const res = (await withTimeout(env.AI.run(AKIRA_MODEL as keyof AiModels, {
+      messages: [
+        { role: "system", content:
+          "Extraé datos de un prospecto a partir de sus mensajes. Respondé solo JSON. " +
+          "budget = inversión mensual en anuncios en USD: lt300 (<300), 300to1k, 1kto5k, gt5k (>5000). " +
+          "authority: owner (dueño/socio), marketing_lead (dirige marketing), employee (otro). " +
+          "urgency: now (este mes / ya), quarter (1–3 meses), researching (solo mirando). Si no se sabe: unknown. " +
+          "name = nombre de la persona (no del negocio); vacío si no lo dio." },
+        { role: "user", content: convo },
+      ],
+      response_format: { type: "json_schema", json_schema: LEAD_SCHEMA },
+      max_tokens: 200,
+    } as never), 10_000, "extract")) as { response?: unknown };
+    o = typeof res.response === "string" ? JSON.parse(res.response) : (res.response as Record<string, unknown>) ?? {};
+  } catch (err) {
+    console.warn("akira_extract_failed", String(err));
+  }
+  const raw = { ...o, whatsapp, name: typeof o.name === "string" && o.name.trim().length >= 2 ? o.name : "Visitante de Akira" };
+  return parseLead(JSON.stringify(raw)) ?? { name: "Visitante de Akira", whatsapp };
+}
+
+async function alreadySaved(env: Env, whatsapp: string): Promise<boolean> {
+  try {
+    const since = new Date(Date.now() - 24 * 3600e3).toISOString();
+    const row = await env.DB.prepare("SELECT 1 FROM leads WHERE source = 'akira' AND whatsapp = ? AND created_at > ? LIMIT 1")
+      .bind(whatsapp, since).first();
+    return !!row;
+  } catch { return false; }
+}
+
 // ── Streaming ──
 const SSE_HEADERS = {
   "content-type": "text/event-stream; charset=utf-8",
@@ -269,6 +332,15 @@ export async function handleAkira(req: Request, env: Env, ctx: ExecutionContext)
         reader.cancel().catch(() => {});
       }
       await handle(filter.flush());
+      if (!actions.has("lead")) {
+        const wa = findWhatsapp(messages);
+        if (wa && !(await alreadySaved(env, wa))) {
+          actions.add("lead");
+          const lead = await extractLead(env, messages, wa);
+          const transcript = [...messages, { role: "assistant" as const, content: stripTags(visible) }].slice(-LIMITS.transcript);
+          leadJobs.push(saveLead(req, env, ctx, lead, transcript).then((qualified) => sendAction({ type: "lead_saved", qualified })));
+        }
+      }
       await Promise.all(leadJobs);
       if (!emitted) throw new Error("empty_reply");
     } catch (err) {
