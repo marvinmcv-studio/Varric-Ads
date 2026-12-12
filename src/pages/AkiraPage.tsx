@@ -196,7 +196,7 @@ function TryIt() {
 function HowItFits() {
   const steps = [
     { t: "El *anuncio*.", d: "Meta Ads y TikTok Ads llevan tu oferta a las personas correctas. El objetivo: que te escriban.",
-      media: <AutoVideo src="/media/wide/ads-manager.mp4" poster="/media/wide/ads-manager.jpg" className="h-full w-full object-cover" label="Resultados en el Administrador de Anuncios" /> },
+      media: <img src="/media/cases/lions-3.jpg" alt="Anuncio de LIONS: contenido dinámico, prueba de prendas en video" loading="lazy" width={1080} height={1080} className="h-full w-full object-cover object-[50%_30%]" /> },
     { t: "*Akira*.", d: "Responde en segundos, califica y guarda el lead. Nadie queda esperando.",
       media: <div className="grid h-full place-items-center bg-ink-3"><AkiraOrb size={120} /></div> },
     { t: "El *equipo*.", d: "Auditoría de 30 minutos con tu cuenta en vivo, y un plan para escalar con la Regla 1‑3.",
