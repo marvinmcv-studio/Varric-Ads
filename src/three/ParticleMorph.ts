@@ -11,7 +11,7 @@
  */
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Points, Scene,
-  ShaderMaterial, Vector2, Vector3, WebGLRenderer,
+  LinearSRGBColorSpace, ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -44,11 +44,11 @@ export type ParticleMorphHandle = {
 
 const FOV = 35;
 const CAM_Z = 10;
-const INK = 0x0a0908;
 
 export function createParticleMorph(container: HTMLElement, opts: ParticleMorphOptions): ParticleMorphHandle {
   const renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
-  renderer.setClearColor(new Color(INK), 1);
+  // Page ink (#0a0908) expressed in linear working space, slightly under so the dust haze lands on ink.
+  renderer.setClearColor(new Color().setRGB(0.0022, 0.0019, 0.0016, LinearSRGBColorSpace), 1);
   const dpr = Math.min(window.devicePixelRatio || 1, opts.lite ? 1.5 : 1.75);
   renderer.setPixelRatio(dpr);
   const canvas = renderer.domElement;

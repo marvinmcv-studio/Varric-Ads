@@ -6,7 +6,7 @@
  *  3. Signature sign-off: the V mark draws and "ARRIC" rises letter by letter, completing VARRIC.
  */
 import { useRef, type MouseEvent } from "react";
-import { gsap, prefersReducedMotion } from "../../lib/motion";
+import { gsap, ScrollTrigger, prefersReducedMotion } from "../../lib/motion";
 import { useGsap } from "../../lib/useIsomorphicGsap";
 import { emit, EVT } from "../../lib/events";
 import { track } from "../../lib/analytics";
@@ -44,9 +44,10 @@ export default function SiteFooter() {
     });
     // Sign-off: V draws, letters rise in sequence.
     const sign = root.current!.querySelector("[data-ft-sign]");
-    const tl = gsap.timeline({ scrollTrigger: { trigger: sign, start: "top 98%", end: "bottom bottom", scrub: 0.6 } });
-    tl.fromTo("[data-ft-sign] path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "none", duration: 1 }, 0)
-      .fromTo("[data-ft-letter]", { yPercent: 105 }, { yPercent: 0, ease: "power2.out", duration: 0.8, stagger: 0.12 }, 0.1);
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("[data-ft-sign] path", { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: "power2.inOut", duration: 1.4 }, 0)
+      .fromTo("[data-ft-letter]", { yPercent: 105 }, { yPercent: 0, ease: "expo.out", duration: 1.2, stagger: 0.08 }, 0.35);
+    ScrollTrigger.create({ trigger: sign, start: "top 92%", once: true, onEnter: () => tl.play() });
   }, [path]);
 
   const toAudit = (e: MouseEvent<HTMLAnchorElement>) => {

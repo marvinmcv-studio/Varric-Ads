@@ -111,8 +111,8 @@ export default function LionsTable({ c }: { c: CaseStudy }) {
         </div>
 
         {/* Narrow: transposed so every value stays readable at 390px */}
-        <div className="mt-12 overflow-hidden rounded-[4px] border border-line bg-ink-2 md:hidden" data-lt-narrow>
-          <table className="lt-table data">
+        <div className="mt-12 overflow-x-auto rounded-[4px] border border-line bg-ink-2 md:hidden" data-lt-narrow tabIndex={0} role="region" aria-label="Tabla de resultados de LIONS">
+          <table className="lt-table lt-narrow data">
             <caption className="sr-only">{t.caption}</caption>
             <thead>
               <tr>
@@ -123,7 +123,7 @@ export default function LionsTable({ c }: { c: CaseStudy }) {
             <tbody>
               {t.head.map((h, ci) => (
                 <tr key={h} data-lt-row>
-                  <th scope="row" className="!whitespace-normal !text-[0.85rem]">{h}</th>
+                  <th scope="row">{h}</th>
                   {t.rows.map((r, ri) => <td key={r.label}><Cell value={r.cells[ci]} mark={markFor(ri, ci)} /></td>)}
                 </tr>
               ))}

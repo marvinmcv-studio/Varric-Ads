@@ -118,7 +118,7 @@ export function MaskLines({ lines, className = "" }: { lines: string[]; classNam
   return (
     <>
       {lines.map((l, i) => (
-        <span key={i} className={`block overflow-hidden pb-[0.06em] ${className}`}>
+        <span key={i} className={`-mt-[0.16em] block overflow-hidden pb-[0.06em] pt-[0.16em] ${className}`}>
           <span className="ml-line block">
             {l.split(/(\*[^*]+\*)/g).filter(Boolean).map((c, j) => c.startsWith("*") ? <em key={j}>{c.slice(1, -1)}</em> : <span key={j}>{c}</span>)}
           </span>

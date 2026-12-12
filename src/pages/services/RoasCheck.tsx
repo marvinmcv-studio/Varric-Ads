@@ -67,7 +67,7 @@ export default function RoasCheck() {
                 <p className="mt-4 leading-relaxed text-bone">Para llegar al 1:3 te faltan <strong className="text-gold-hi">{fmtUSD(r.monthlyGap)}</strong> en ventas por mes.</p>
               )}
             </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col items-start gap-3">
               <AuditLink from="metodo-check" label="Hacer el diagnóstico completo" />
               <span className="text-sm text-mute">{cta.before.next}</span>
             </div>

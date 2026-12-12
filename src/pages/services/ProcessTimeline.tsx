@@ -21,7 +21,7 @@ const steps: { title: string; tag: string; body: string; media: (inline: boolean
     media: () => <AutoVideo src="/media/loops/ads-manager.mp4" poster="/media/stills/svc-loop-ads-manager.jpg" label="Resultados en el Administrador de Anuncios" className="h-full w-full object-cover" /> },
   { title: "Escalado con datos", tag: "Recién ahí",
     body: "Con el 1:3 validado, subimos el presupuesto por etapas. Cada aumento se justifica con ventas, no con intuición. Los datos guían. Nosotros optimizamos.",
-    media: () => <img src="/media/cases/lions-5.jpg" alt="Tablero de ventas de LIONS: más de Bs 7.000 en ventas en un día" loading="lazy" className="h-full w-full object-cover object-top" /> },
+    media: () => <img src="/media/stills/svc-lions-tablero.jpg" alt="Tablero de ventas de LIONS: Bs 7.316 en ventas en un día" loading="lazy" className="h-full w-full object-cover object-top" /> },
 ];
 
 export default function ProcessTimeline() {

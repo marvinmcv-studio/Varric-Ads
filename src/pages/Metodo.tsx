@@ -93,7 +93,7 @@ export default function Metodo() {
       <ProcessTimeline />
       <RoasCheck />
       <CtaClose from="metodo" headline={<MaskLines lines={["Primero el 1:3.", "*Después* escalamos."]} />}
-        video={{ src: "/media/wide/ads-manager.mp4", poster: "/media/wide/ads-manager.jpg" }} />
+        video={{ src: "/media/wide/oficina.mp4", poster: "/media/wide/oficina.jpg" }} />
     </>
   );
 }

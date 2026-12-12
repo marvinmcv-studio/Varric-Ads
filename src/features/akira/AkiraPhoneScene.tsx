@@ -39,7 +39,7 @@ export default function AkiraPhoneScene() {
     const status = el.querySelector<HTMLElement>("[data-status]")!;
     const phone = el.querySelector<HTMLElement>("[data-phone]")!;
 
-    gsap.set(msgs, { height: 0, autoAlpha: 0 });
+    gsap.set([...msgs, ...gsap.utils.toArray<HTMLElement>("[data-typing]", el)], { height: 0, autoAlpha: 0 });
     gsap.set(beats, { autoAlpha: 0, y: 24 });
     gsap.set(beats[0], { autoAlpha: 1, y: 0 });
 
@@ -59,11 +59,11 @@ export default function AkiraPhoneScene() {
       if (isBot) {
         const typing = m.previousElementSibling as HTMLElement | null;
         if (typing?.hasAttribute("data-typing")) {
-          tl.to(typing, { height: () => typing.scrollHeight, autoAlpha: 1, duration: 0.35 }, "+=0.25");
+          tl.to(typing, { height: "auto", autoAlpha: 1, duration: 0.35 }, "+=0.25");
           tl.to(typing, { height: 0, autoAlpha: 0, duration: 0.25 }, "+=0.35");
         }
       }
-      tl.to(m, { height: () => m.scrollHeight, autoAlpha: 1, duration: 0.55 }, isBot ? "<" : "+=0.3");
+      tl.to(m, { height: "auto", autoAlpha: 1, duration: 0.55 }, isBot ? "<" : "+=0.3");
       reveal.push({ at: tl.duration() - 0.3, time: m.dataset.time ?? "", from: m.dataset.from ?? "" });
     });
     tl.to({}, { duration: 1.2 }); // hold on the final state before unpinning

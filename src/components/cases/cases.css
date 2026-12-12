@@ -56,3 +56,8 @@
 /* ── Cecilia carousel strip ── */
 .cs-strip { scrollbar-width: thin; scrollbar-color: var(--color-gold-lo) transparent; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
 .cs-strip > * { scroll-snap-align: start; }
+
+/* Transposed (mobile) table: tighter so both periods fit at 390px. */
+.lt-narrow th, .lt-narrow td { padding: 0.85rem 0.55rem; font-size: 0.8rem; }
+.lt-narrow tbody th { font-size: 0.78rem; white-space: normal; min-width: 6.5rem; }
+.lt-narrow .lt-cell { padding: 0.1rem 0.3rem; }

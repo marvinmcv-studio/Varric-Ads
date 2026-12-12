@@ -55,7 +55,7 @@ export default function RoasMeter() {
         if (prev >= 0) gsap.to(panels[prev], { autoAlpha: 0, y: i > prev ? -30 : 30, duration: 0.45, ease: "power2.in", overwrite: "auto" });
         gsap.fromTo(panels[i], { autoAlpha: 0, y: i > prev ? 30 : -30 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: prev >= 0 ? 0.15 : 0, ease: "expo.out", overwrite: "auto" });
       };
-      const s = { v: 0 };
+      const s = { v: 0.4 };
       const render = () => {
         const v = s.v;
         fill.style.strokeDashoffset = String(100 - (v / MAX) * 100);
@@ -70,7 +70,7 @@ export default function RoasMeter() {
       render();
       const tl = gsap.timeline({ defaults: { ease: "power1.inOut" }, onUpdate: render });
       tl.addLabel("s0", 0)
-        .to(s, { v: 1, duration: 1 }).addLabel("s1", ">").to({}, { duration: 0.6 })
+        .to(s, { v: 1, duration: 0.9 }).addLabel("s1", ">").to({}, { duration: 0.6 })
         .to(s, { v: targetRoas, duration: 1.3 }).addLabel("s2", ">").to({}, { duration: 0.8 })
         .to(s, { v: MAX, duration: 1.8, ease: "power2.inOut" }).addLabel("s3", ">").to({}, { duration: 0.5 });
       ScrollTrigger.create({
@@ -127,9 +127,9 @@ export default function RoasMeter() {
             </g>
             {/* needle */}
             <g className="rm-needle" style={{ transformOrigin: `${C.x}px ${C.y}px`, transformBox: "view-box", transform: `rotate(${(targetRoas / MAX) * 180}deg)` }}>
-              <line x1={C.x} y1={C.y} x2={C.x - C.r + 44} y2={C.y} stroke="var(--color-bone)" strokeWidth={3} strokeLinecap="round" />
+              <line x1={C.x - C.r - 16} y1={C.y} x2={C.x - C.r + 40} y2={C.y} stroke="var(--color-bone)" strokeWidth={4} strokeLinecap="round" />
+              <circle cx={C.x - C.r + 40} cy={C.y} r={5} fill="var(--color-bone)" />
             </g>
-            <circle cx={C.x} cy={C.y} r={9} fill="var(--color-bone)" />
             {/* readout */}
             <text className="rm-ratio fill-bone font-display" x={C.x} y={C.y - 46} textAnchor="middle" fontSize={84}>1:3</text>
           </svg>

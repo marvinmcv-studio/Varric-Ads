@@ -52,7 +52,7 @@ export default function CaseHero({ c }: { c: CaseStudy }) {
   });
 
   if (pr.hero.kind === "wide" && c.media.wide) {
-    const crop = pr.hero.crop ? "origin-bottom scale-[1.3]" : "";
+    const crop = `${pr.hero.crop ? "origin-bottom scale-[1.3]" : ""} ${pr.hero.focus ?? ""}`;
     return (
       <section ref={root} aria-labelledby="caso-title" className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
         <div className="absolute inset-0 -z-10" data-hero-frame>
