@@ -29,7 +29,7 @@ export type SplitHeadlineProps = {
   duration?: number;
 };
 
-type Word = { text: string; accent: boolean };
+type Word = { text: string; accent: boolean; tail?: string };
 
 /** Parse "Descubrí cuánta plata está *perdiendo* tu publicidad" into words with accent flags. */
 export function parseAccent(text: string): Word[] {
@@ -37,7 +37,10 @@ export function parseAccent(text: string): Word[] {
   text.split(/(\*[^*]+\*)/g).forEach((chunk) => {
     if (!chunk) return;
     const accent = chunk.startsWith("*") && chunk.endsWith("*");
-    const body = accent ? chunk.slice(1, -1) : chunk;
+    let body = accent ? chunk.slice(1, -1) : chunk;
+    // Punctuation glued to the previous word ("*resultados*.") stays on its line instead of wrapping alone.
+    const glued = !accent && words.length ? body.match(/^[^\s]+/) : null;
+    if (glued) { const prev = words[words.length - 1]; prev.tail = (prev.tail ?? "") + glued[0]; body = body.slice(glued[0].length); }
     body.split(/\s+/).filter(Boolean).forEach((w) => words.push({ text: w, accent }));
   });
   return words;
@@ -82,7 +85,7 @@ export default function SplitHeadline({
   }, [play, trigger, text]);
 
   const children = words.map((w, i) => {
-    const inner = w.accent ? <em>{w.text}</em> : w.text;
+    const inner = w.accent ? <><em>{w.text}</em>{w.tail}</> : <>{w.text}{w.tail}</>;
     return (
       <Fragment key={i}>
       <span aria-hidden="true"

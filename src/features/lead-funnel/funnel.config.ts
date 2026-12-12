@@ -11,7 +11,6 @@ export const brand = {
   instagramDM: "https://ig.me/m/varric.ads",
   facebook: "https://www.facebook.com/p/Varric-Ads-61589122692701/",
   countries: ["Bolivia", "Paraguay"],
-  since: 2021,
   generatedForClients: "US$600K+",       // from IG bio
   framework: "Regla 1‑3",                // from their reel: "por cada dólar que invertís, tenés que recuperar 3"
 } as const;
