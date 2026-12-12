@@ -28,7 +28,7 @@ export default function AkiraPhoneScene() {
 
   useGsap(root, () => {
     const el = root.current!;
-    if (prefersReducedMotion() || !document.documentElement.classList.contains("js-motion")) return;
+    if (prefersReducedMotion()) return;
     el.classList.add("is-scrub");
 
     const stage = el.querySelector<HTMLElement>("[data-stage]")!;

@@ -63,7 +63,7 @@ function Hero() {
       <div className="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <SplitHeadline as="h1" id="akira-h1" className="h1 text-[clamp(3.1rem,6.6vw,6.9rem)] text-bone"
-            text="Tus anuncios traen mensajes a las *11 de la noche*. ¿Quién los responde?" />
+            text="Tus anuncios traen mensajes a las *11 de la noche.* ¿Quién los responde?" />
           <p data-hero-in className="lead mt-8">
             Akira es la recepcionista con IA de Varric. Responde cada mensaje en segundos, 24/7, califica con las mismas reglas
             que nuestra calculadora y le deja al equipo los leads listos para la auditoría.
@@ -115,7 +115,7 @@ function WhatItDoes() {
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            <SplitHeadline as="h2" id="akira-does-h" className="h2" text="Lo que hace *Akira*." />
+            <SplitHeadline as="h2" id="akira-does-h" className="h2" text="Lo que hace *Akira.*" />
             <p className="lead mt-6">Los anuncios traen la conversación. Akira no la deja enfriar y la entrega lista para cerrar.</p>
             <figure className="mt-10 overflow-hidden rounded-[1.25rem] bg-cream-2" data-reveal>
               <img src="/media/wide/reunion.jpg" alt="Cecilia Ortiz en una reunión con el equipo de Varric" loading="lazy" width={1280} height={720}
@@ -171,7 +171,7 @@ function TryIt() {
           </div>
         </div>
         <div className="order-1 lg:order-2 lg:col-span-6">
-          <SplitHeadline as="h2" id="akira-try-h" className="h2" text="Probala *ahora*." />
+          <SplitHeadline as="h2" id="akira-try-h" className="h2" text="Probala *ahora.*" />
           <p className="lead mt-6">
             Es la misma Akira que atiende a quienes escriben a Varric. Preguntale lo que quieras: conoce nuestros casos,
             la Regla 1‑3 y los 4 pilares.
@@ -206,7 +206,7 @@ function HowItFits() {
     <section aria-labelledby="akira-fit-h" className="section border-t border-line bg-ink-2">
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-          <SplitHeadline as="h2" id="akira-fit-h" className="h2 lg:col-span-8" text="Los anuncios traen la conversación. *Akira no la deja enfriar*." />
+          <SplitHeadline as="h2" id="akira-fit-h" className="h2 lg:col-span-8" text="Los anuncios traen la conversación. *Akira no la deja enfriar.*" />
           {slowReply && (
             <blockquote className="lg:col-span-4 lg:pb-2">
               <p className="text-bone">“{slowReply.q}”</p>
@@ -266,7 +266,7 @@ function FinalCta() {
   return (
     <section aria-labelledby="akira-cta-h" className="section">
       <div className="container-x">
-        <SplitHeadline as="h2" id="akira-cta-h" className="display max-w-[14ch] text-[clamp(3.4rem,9vw,8.5rem)]" text="Primero, *tu número*." />
+        <SplitHeadline as="h2" id="akira-cta-h" className="display max-w-[14ch] text-[clamp(3.4rem,9vw,8.5rem)]" text="Primero, *tu número.*" />
         <div className="mt-10 grid gap-8 border-t border-line pt-8 md:grid-cols-12">
           <div className="md:col-span-7">
             <p className="text-xl font-bold text-bone">{cta.before.command}.</p>
