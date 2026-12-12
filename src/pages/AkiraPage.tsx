@@ -12,7 +12,7 @@ import { gsap, prefersReducedMotion } from "../lib/motion";
 import { useGsap } from "../lib/useIsomorphicGsap";
 import { AutoVideo } from "../components/media/Video";
 import SplitHeadline from "../components/SplitHeadline";
-import { cta, leakQuestions, qualificationOptions, qualifiedAuthority, qualifiedBudgets, qualifiedUrgency } from "../features/lead-funnel/funnel.config";
+import { leakQuestions, qualificationOptions, qualifiedAuthority, qualifiedBudgets, qualifiedUrgency } from "../features/lead-funnel/funnel.config";
 import AkiraPhoneScene from "../features/akira/AkiraPhoneScene";
 import { ShowcaseOrb } from "../features/akira/AkiraShowcase";
 import AkiraOrb from "../features/akira/AkiraOrb";
@@ -262,31 +262,6 @@ function HonestNotes() {
   );
 }
 
-function FinalCta() {
-  return (
-    <section aria-labelledby="akira-cta-h" className="section">
-      <div className="container-x">
-        <SplitHeadline as="h2" id="akira-cta-h" className="display max-w-[14ch] text-[clamp(3.4rem,9vw,8.5rem)]" text="Primero, *tu número.*" />
-        <div className="mt-10 grid gap-8 border-t border-line pt-8 md:grid-cols-12">
-          <div className="md:col-span-7">
-            <p className="text-xl font-bold text-bone">{cta.before.command}.</p>
-            <p className="mt-2 text-mute">{cta.before.next}</p>
-            <p className="mt-1 text-mute">{cta.before.reason}</p>
-          </div>
-          <div className="flex flex-col gap-3 md:col-span-5 md:items-end">
-            <Link to="/auditoria" className="btn btn-gold justify-center" onClick={() => track("akira_page_cta", { via: "final_calculator" })}>
-              {cta.before.button} <IconArrow />
-            </Link>
-            <button type="button" className="min-h-11 text-sm font-semibold text-mute underline decoration-line underline-offset-4 hover:text-bone"
-              onClick={() => openAkira(undefined, "final")}>
-              O preguntale a Akira
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export default function AkiraPage() {
   return (
@@ -297,7 +272,6 @@ export default function AkiraPage() {
       <TryIt />
       <HowItFits />
       <HonestNotes />
-      <FinalCta />
     </>
   );
 }

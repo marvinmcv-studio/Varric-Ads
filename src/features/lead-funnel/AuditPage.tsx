@@ -158,7 +158,7 @@ export default function AuditPage() {
             <div className="lg:col-span-7 lg:col-start-6">
               <h2 id="vf-audit-h" className="h2">Después del número: <em>30 minutos</em> con tu cuenta.</h2>
               <blockquote className="mt-8 max-w-[52ch] border-l-2 border-gold pl-5 text-lg leading-relaxed text-bone">
-                “Hacemos una auditoría total de toda la cuenta en 30 minutos máximo: vemos qué está fallando, qué podés cambiar y qué tenés que dejar de hacer.”
+                “Hacemos una auditoría total de toda la cuenta en 30 minutos máximo: vemos qué está fallando, qué podés cambiar, qué tenés que dejar de hacer.”
               </blockquote>
               <p className="mt-4 text-sm text-mute">Nuestro fundador, explicando la auditoría gratuita.</p>
 

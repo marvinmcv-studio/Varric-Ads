@@ -426,7 +426,7 @@ export default function AkiraWidget() {
             <div className="akira-grabber sm:hidden" aria-hidden />
             <div className="mt-2 flex items-center gap-3 sm:mt-0">
               <AkiraOrb size={40} active={busy || listening} />
-              <div className="min-w-0 flex-1" tabIndex={-1} data-autofocus>
+              <div className="min-w-0 flex-1 outline-none" tabIndex={-1} data-autofocus>
                 <h2 id={titleId} className="flex items-center gap-2 text-[1rem] font-bold leading-tight text-bone">
                   Akira<span className="sr-only"> · </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-win/12 px-2 py-0.5 text-[0.68rem] font-semibold text-win">
