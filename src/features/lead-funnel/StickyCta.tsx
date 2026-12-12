@@ -58,9 +58,9 @@ export default function StickyCta() {
       aria-hidden={!show}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="flex items-center gap-3 rounded-full border border-line bg-ink-2/90 p-1.5 shadow-[0_20px_50px_-20px_var(--color-ink)] backdrop-blur-md sm:pl-5">
+      <div className="flex items-center gap-3 rounded-full border border-line bg-ink-2 p-1.5 shadow-[0_18px_40px_-18px_black] sm:pl-5">
         <p className="hidden text-sm text-mute sm:block">
-          ¿Tu publicidad cumple el <span className="font-mono text-bone">1 a 3</span>?
+          ¿Tu publicidad cumple el <span className="font-bold text-bone">1 a 3</span>?
         </p>
         <button type="button" onClick={open} tabIndex={show ? 0 : -1}
           className="btn btn-gold min-h-11 w-full justify-center px-5 py-3 text-sm sm:w-auto">

@@ -1,6 +1,6 @@
 /**
  * MagneticButton — pill that leans toward the pointer; its label parallaxes a little further.
- * Works as <button> (default) or <a> (`as="a"`); forwards className and native props.
+ * Works as <button> (default), <a> (`as="a"`) or an internal router link (`to="/casos"`); forwards className and native props.
  *
  *   <MagneticButton className="btn btn-gold" onClick={...}>Calcular mi fuga gratis</MagneticButton>
  *   <MagneticButton as="a" href="#faq" className="btn btn-ghost">FAQ</MagneticButton>
@@ -9,6 +9,7 @@
  */
 import { useEffect, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { gsap, prefersReducedMotion } from "../lib/motion";
+import { useRouter } from "../router/Router";
 
 type Common = {
   children: ReactNode;
@@ -20,12 +21,14 @@ type Common = {
 };
 type AsButton = Common & { as?: "button" } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className">;
 type AsAnchor = Common & { as: "a" } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "className">;
-export type MagneticButtonProps = AsButton | AsAnchor;
+type AsLink = Common & { as: "link"; to: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children" | "className" | "href">;
+export type MagneticButtonProps = AsButton | AsAnchor | AsLink;
 
 export default function MagneticButton(props: MagneticButtonProps) {
   const { children, className, innerClassName, strength = 0.35, ...rest } = props;
   const ref = useRef<HTMLElement | null>(null);
   const innerRef = useRef<HTMLSpanElement | null>(null);
+  const { navigate } = useRouter();
 
   useEffect(() => {
     const el = ref.current;
@@ -64,6 +67,18 @@ export default function MagneticButton(props: MagneticButtonProps) {
     </span>
   );
 
+  if (rest.as === "link") {
+    const { as: _as, to, onClick, ...a } = rest;
+    void _as;
+    return (
+      <a ref={(n) => { ref.current = n; }} className={className} href={to} {...a}
+        onClick={(e) => {
+          onClick?.(e);
+          if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault(); navigate(to);
+        }}>{label}</a>
+    );
+  }
   if (rest.as === "a") {
     const { as: _as, ...a } = rest;
     void _as;

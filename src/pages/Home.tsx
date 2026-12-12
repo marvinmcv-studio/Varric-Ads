@@ -1,14 +1,28 @@
-// OWNER: home agent. v1 composition kept as a starting point — rework per docs/BUILD_BRIEF_V2.md.
+/**
+ * Home (OWNER: home agent). Image-led agency homepage that feeds the other pages:
+ * Hero (particle $1 → ×3 → V → footage) · Casos reales · 4 Pilares (cream) · Regla 1‑3 + calculator (#auditoria)
+ * · reel film strip · Akira · FAQ (cream, #faq). The closing CTA over footage is the shared SiteFooter one.
+ */
 import Hero from "../sections/Hero";
-import Problem from "../sections/Problem";
+import Cases from "../sections/Cases";
+import Pillars from "../sections/Pillars";
 import Rule13 from "../sections/Rule13";
 import AuditSection from "../features/lead-funnel/AuditSection";
-import Proof from "../sections/Proof";
-import Offer from "../sections/Offer";
+import ReelStrip from "../sections/ReelStrip";
 import AkiraShowcase from "../features/akira/AkiraShowcase";
-import Process from "../sections/Process";
 import Faq from "../sections/Faq";
-import FinalCta from "../sections/FinalCta";
+
 export default function Home() {
-  return (<><Hero /><Problem /><Rule13 /><AuditSection /><Proof /><Offer /><AkiraShowcase /><Process /><Faq /><FinalCta /></>);
+  return (
+    <>
+      <Hero />
+      <Cases />
+      <Pillars />
+      <Rule13 />
+      <AuditSection />
+      <ReelStrip />
+      <AkiraShowcase />
+      <Faq />
+    </>
+  );
 }

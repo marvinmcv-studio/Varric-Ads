@@ -1,27 +1,36 @@
 /**
- * Hero particle morph: "$1" → "×3" → spiral galaxy, gold additive points.
+ * Hero particle morph: "$1" → "×3" → Varric V monogram, gold points with bloom + depth.
  * Lazy-loaded (this module statically imports three; import it with `await import()`).
  *
  * The host drives it through a tiny imperative handle:
  *   state.morph (0..2), state.dissolve (0..1) — written by the hero's ScrollTrigger timeline
  *   setPointer(ndcX, ndcY)                    — pointer in normalised device coords
  *   start()/stop()                            — RAF control (off-screen / tab hidden)
- *   renderOnce()                              — static frame for prefers-reduced-motion
+ *   renderOnce()                              — static frame
+ * The V is drawn centred, `vHeightPx()` CSS pixels tall, so the hero's CSS V-mask can sit exactly on it.
  */
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene,
+  AdditiveBlending, BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Points, Scene,
   ShaderMaterial, Vector2, Vector3, WebGLRenderer,
 } from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { vertexShader, fragmentShader } from "./shaders";
-import { galaxyTargets, glyphTargets, particleAttributes } from "./shapes";
+import { glyphTargets, particleAttributes, vMarkTargets } from "./shapes";
 
 export type MorphState = { morph: number; dissolve: number };
 
 export type ParticleMorphOptions = {
   count: number;
-  /** Layout: "side" keeps the glyph right of the headline; "behind" centres it high and dims it. */
+  /** "side" keeps the glyphs right of the headline; "behind" places them high and dimmer (mobile). */
   layout: () => "side" | "behind";
+  /** CSS-pixel height of the V monogram (centred in the canvas). */
+  vHeightPx: () => number;
   state: MorphState;
+  /** Lighter post-processing (mobile). */
+  lite?: boolean;
 };
 
 export type ParticleMorphHandle = {
@@ -35,11 +44,12 @@ export type ParticleMorphHandle = {
 
 const FOV = 35;
 const CAM_Z = 10;
+const INK = 0x0a0908;
 
 export function createParticleMorph(container: HTMLElement, opts: ParticleMorphOptions): ParticleMorphHandle {
-  const renderer = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
-  renderer.setClearColor(0x000000, 0);
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  const renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
+  renderer.setClearColor(new Color(INK), 1);
+  const dpr = Math.min(window.devicePixelRatio || 1, opts.lite ? 1.5 : 1.75);
   renderer.setPixelRatio(dpr);
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
@@ -54,7 +64,7 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(glyphTargets("$1", count, 11), 3));
   geometry.setAttribute("aB", new BufferAttribute(glyphTargets("×3", count, 23), 3));
-  geometry.setAttribute("aC", new BufferAttribute(galaxyTargets(count, 37), 3));
+  geometry.setAttribute("aC", new BufferAttribute(vMarkTargets(count, 37), 3));
   const attrs = particleAttributes(count, 53);
   geometry.setAttribute("aRand", new BufferAttribute(attrs.rnd, 4));
   geometry.setAttribute("aColor", new BufferAttribute(attrs.col, 3));
@@ -68,15 +78,15 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
     uSize: { value: 34 },
     uOpacity: { value: 0.7 },
     uScaleAB: { value: 3 },
-    uScaleC: { value: 5 },
+    uScaleC: { value: 3 },
     uOffsetAB: { value: new Vector3() },
     uOffsetC: { value: new Vector3() },
+    uField: { value: new Vector2(6, 4) },
     uMouse: { value: new Vector2(99, 99) },
     uMouseRadius: { value: 1 },
     uMouseForce: { value: 0 },
   };
   const offAB = uniforms.uOffsetAB.value;
-  const offC = uniforms.uOffsetC.value;
   const mouseW = uniforms.uMouse.value;
 
   const material = new ShaderMaterial({
@@ -87,39 +97,51 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
   points.frustumCulled = false;
   scene.add(points);
 
-  let halfW = 1, halfH = 1;
+  // Post: subtle bloom tuned for gold (low threshold, small radius so the glyph edges stay crisp).
+  const composer = new EffectComposer(renderer);
+  composer.setPixelRatio(dpr);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.6, 0.4, 0.22);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const BLOOM = opts.lite ? 0.5 : 0.62;
+
+  let halfW = 1, halfH = 1, cssH = 1;
   let layout: "side" | "behind" = "side";
 
   function resize() {
     const w = Math.max(1, container.clientWidth);
     const h = Math.max(1, container.clientHeight);
+    cssH = h;
     renderer.setSize(w, h, false);
+    composer.setSize(w, h);
+    const bw = Math.round(w * (opts.lite ? 0.35 : 0.5)), bh = Math.round(h * (opts.lite ? 0.35 : 0.5));
+    bloom.resolution.set(bw, bh);
+    bloom.setSize(bw, bh);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     halfH = Math.tan((FOV * Math.PI) / 360) * CAM_Z;
     halfW = halfH * camera.aspect;
+    uniforms.uField.value.set(halfW * 1.6, halfH * 1.6);
     layout = opts.layout();
     if (layout === "side") {
       const s = Math.min(halfH * 0.95, halfW * 0.5);
       uniforms.uScaleAB.value = s;
-      offAB.set(halfW * 0.5, -halfH * 0.02, 0);
-      uniforms.uScaleC.value = Math.max(halfW, halfH) * 0.72;
-      offC.set(halfW * 0.08, -halfH * 0.04, 0);
-      uniforms.uSize.value = 38;
-      uniforms.uOpacity.value = 0.78;
+      offAB.set(halfW * 0.48, -halfH * 0.02, 0);
+      uniforms.uSize.value = 36;
+      uniforms.uOpacity.value = 0.8;
     } else {
-      const s = Math.min(halfH * 0.78, halfW * 0.8);
+      const s = Math.min(halfH * 0.62, halfW * 0.78);
       uniforms.uScaleAB.value = s;
-      offAB.set(halfW * 0.14, halfH * 0.32, 0);
-      uniforms.uScaleC.value = Math.max(halfW, halfH) * 0.95;
-      offC.set(0, halfH * 0.12, 0);
-      uniforms.uSize.value = 46;
-      uniforms.uOpacity.value = 0.46;
+      offAB.set(halfW * 0.1, halfH * 0.42, 0);
+      uniforms.uSize.value = 40;
+      uniforms.uOpacity.value = 0.62;
     }
+    // V: centred, exactly vHeightPx tall at the focal plane (world units per CSS px = 2·halfH / cssH).
+    uniforms.uScaleC.value = opts.vHeightPx() * ((2 * halfH) / cssH);
     uniforms.uMouseRadius.value = uniforms.uScaleAB.value * 0.38;
   }
 
-  // Pointer: eased in the render loop.
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, force: 0, tforce: 0 };
   function setPointer(x: number, y: number, active: boolean) {
     ptr.tx = x; ptr.ty = y; ptr.tforce = active ? 1 : 0;
@@ -131,19 +153,21 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
 
   function frame(now: number, dt: number) {
     uniforms.uTime.value = now / 1000;
-    const k = 1 - Math.pow(0.001, dt); // frame-rate independent easing
+    const k = 1 - Math.pow(0.001, dt);
     ptr.x += (ptr.tx - ptr.x) * k * 0.9;
     ptr.y += (ptr.ty - ptr.y) * k * 0.9;
     ptr.force += (ptr.tforce - ptr.force) * k * 0.5;
+    const m = opts.state.morph;
+    const vLock = Math.min(1, Math.max(0, m - 1.2) / 0.6); // as the V forms, parallax fades so the mask lines up
     mouseW.set(ptr.x * halfW, ptr.y * halfH);
-    uniforms.uMouseForce.value = ptr.force * (layout === "side" ? 1 : 0.6);
-    uniforms.uMorph.value = opts.state.morph;
+    uniforms.uMouseForce.value = ptr.force * (layout === "side" ? 1 : 0.6) * (1 - vLock);
+    uniforms.uMorph.value = m;
     uniforms.uDissolve.value = opts.state.dissolve;
-    // Gentle camera parallax.
-    camera.position.x = ptr.x * 0.35;
-    camera.position.y = ptr.y * 0.22;
+    camera.position.x = ptr.x * 0.35 * (1 - vLock);
+    camera.position.y = ptr.y * 0.22 * (1 - vLock);
     camera.lookAt(0, 0, 0);
-    renderer.render(scene, camera);
+    bloom.strength = BLOOM + vLock * 0.25 + opts.state.dissolve * 0.3;
+    composer.render(dt);
   }
 
   function loop(now: number) {
@@ -163,12 +187,9 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
       last = performance.now();
       raf = requestAnimationFrame(loop);
     },
-    stop() {
-      running = false;
-      cancelAnimationFrame(raf);
-    },
-    renderOnce() { frame(4000, 0); },
-    resize() { resize(); if (!running) frame(performance.now(), 0); },
+    stop() { running = false; cancelAnimationFrame(raf); },
+    renderOnce() { frame(4000, 0.016); },
+    resize() { resize(); if (!running) frame(performance.now(), 0.016); },
     setPointer,
     dispose() {
       running = false;
@@ -176,12 +197,13 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
       scene.remove(points);
       geometry.dispose();
       material.dispose();
+      bloom.dispose();
+      composer.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
     },
   };
 }
-
 
 export { waitForDisplayFont } from "./shapes";

@@ -13,6 +13,9 @@ export function Accent({ text }: { text: string }) {
   );
 }
 
+/** Config headlines don't end with a period; v2 headings do (their carousel grammar). */
+export const withPeriod = (t: string) => (/[.?!]\*?$/.test(t.trim()) ? t : `${t}.`);
+
 /** Strip the *accent* markers (for aria labels, plain-text contexts). */
 export const plain = (text: string) => text.replace(/\*/g, "");
 

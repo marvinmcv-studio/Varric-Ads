@@ -61,7 +61,7 @@ function SliderField({ f, value, onChange }: { f: FieldDef; value: number; onCha
           onChange={(e) => { setDraft(null); onChange(fromT(f, Number(e.target.value))); }}
         />
         <div className="flex w-[6.5rem] shrink-0 items-center gap-1 sm:w-32">
-          {f.unit === "usd" && <span className="font-mono text-sm text-mute" aria-hidden="true">US$</span>}
+          {f.unit === "usd" && <span className="text-sm font-semibold text-mute" aria-hidden="true">US$</span>}
           <input
             id={`${id}-n`}
             className="vf-num"
@@ -80,7 +80,7 @@ function SliderField({ f, value, onChange }: { f: FieldDef; value: number; onCha
             }}
             onBlur={() => setDraft(null)}
           />
-          {f.unit === "pct" && <span className="font-mono text-sm text-mute" aria-hidden="true">%</span>}
+          {f.unit === "pct" && <span className="text-sm font-semibold text-mute" aria-hidden="true">%</span>}
         </div>
       </div>
     </div>
@@ -122,18 +122,18 @@ export default function NumbersStep({
         ))}
       </div>
 
-      {/* Live readout — the hook */}
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-ink p-5" aria-live="polite" aria-atomic="true">
+      {/* Live readout — the hook: their slide grammar (big Bebas ratio, short gold rule, plain label) */}
+      <div className="relative overflow-hidden rounded-xl border border-line bg-ink p-5 sm:p-6" aria-live="polite" aria-atomic="true">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-mute">Tu retorno hoy</p>
-            <p className="mt-1 font-mono text-4xl font-medium leading-none vf-tabular sm:text-5xl" style={{ color: tone, transition: "color .4s" }}>
+            <p className="vf-label">Tu retorno hoy</p>
+            <p className="vf-stat mt-2 text-[3.6rem] sm:text-[4.5rem]" style={{ color: tone, transition: "color .4s" }}>
               1<RatioColon /><TweenNumber value={r.roas} format={fmtRoas} duration={0.6} />
             </p>
           </div>
           <div className="text-right">
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-mute">Mínimo</p>
-            <p className="mt-1 font-mono text-xl text-bone">1<RatioColon />3</p>
+            <p className="vf-label">Mínimo</p>
+            <p className="vf-stat mt-2 text-[2.2rem] text-bone">1<RatioColon />3</p>
           </div>
         </div>
         <div className="vf-track mt-4" aria-hidden="true">
@@ -141,8 +141,8 @@ export default function NumbersStep({
           <span className="vf-target-tick" style={{ left: "50%" }} />
         </div>
         <p className="mt-3 text-sm text-mute">
-          Por cada US$1 recuperás <span className="font-mono text-bone vf-tabular">US$<TweenNumber value={r.roas} format={(n) => n.toFixed(2).replace(".", ",")} duration={0.6} /></span>
-          {" · "}ventas estimadas <span className="font-mono text-bone vf-tabular"><TweenNumber value={r.revenue} format={money} duration={0.6} /></span>/mes
+          Por cada US$1 recuperás <span className="font-semibold text-bone vf-tabular">US$<TweenNumber value={r.roas} format={(n) => n.toFixed(2).replace(".", ",")} duration={0.6} /></span>
+          {" · "}ventas estimadas <span className="font-semibold text-bone vf-tabular"><TweenNumber value={r.revenue} format={money} duration={0.6} /></span>/mes
         </p>
         <p className="mt-3 flex items-start gap-2 border-t border-line pt-3 text-sm text-mute">
           <IconLock className="mt-0.5 size-4 shrink-0 text-gold" />

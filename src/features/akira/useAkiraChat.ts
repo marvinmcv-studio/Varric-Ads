@@ -16,7 +16,7 @@ const STORE_KEY = "akira:v1";
 const LIMITS = { messages: 20, perMessage: 1500, total: 12_000 };
 
 export const GREETING =
-  "Hola, soy **Akira** 👋 Atiendo por el equipo de Varric, 24/7. ¿Querés saber si tu publicidad cumple la Regla 1‑3, o tenés otra consulta?";
+  "Hola, soy **Akira**. Atiendo por el equipo de Varric, 24/7. ¿Querés saber si tu publicidad cumple la Regla 1‑3, o tenés otra consulta?";
 
 const NETWORK_FALLBACK =
   "No pude conectarme recién. Podés calcular gratis cuánto está perdiendo tu publicidad, o escribirle al equipo por Instagram: @varric.ads.";

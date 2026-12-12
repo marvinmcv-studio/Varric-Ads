@@ -1,54 +1,29 @@
-/* Lead funnel styles — tokens only (var(--color-*)), no raw hex. Imported by InteractiveLeadMagnet. */
+/* Lead funnel styles (v2) — tokens only (var(--color-*)), no raw hex. Imported by InteractiveLeadMagnet. */
+/* Layered so Tailwind utilities on the same elements (max-sm:hidden, mt-*, …) win. */
+@layer components {
 
-@property --vf-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-/* ── The calculator card: glass + layered gold glow + slow animated border sweep ── */
+/* ── The calculator card: a solid instrument panel. No glass, no glow, no animated border (v2). ── */
 .vf-card {
   position: relative;
   isolation: isolate;
-  border-radius: 1.75rem;
-  background:
-    radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--color-gold) 9%, transparent), transparent 60%),
-    linear-gradient(180deg, color-mix(in oklab, var(--color-ink-3) 92%, transparent), color-mix(in oklab, var(--color-ink-2) 96%, transparent));
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 1px 0 0 color-mix(in oklab, var(--color-bone) 6%, transparent) inset,
-    0 40px 80px -40px color-mix(in oklab, var(--color-ink) 90%, transparent),
-    0 30px 120px -60px color-mix(in oklab, var(--color-gold) 45%, transparent);
+  border-radius: 1.25rem;
+  background: var(--color-ink-2);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 30px 60px -36px color-mix(in oklab, black 85%, transparent);
 }
-.vf-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(from var(--vf-angle),
-    var(--color-line) 0deg, var(--color-line) 200deg,
-    var(--color-gold-lo) 250deg, var(--color-gold-hi) 290deg, var(--color-gold-lo) 320deg,
-    var(--color-line) 360deg);
-  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
-  animation: vf-spin 9s linear infinite;
-  pointer-events: none;
-}
-.vf-card-glow {
-  position: absolute;
-  inset: -12% -8% auto auto;
-  width: 70%;
-  aspect-ratio: 1;
-  z-index: -2;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-gold) 22%, transparent), transparent 70%);
-  filter: blur(40px);
-  pointer-events: none;
-}
-@keyframes vf-spin { to { --vf-angle: 360deg; } }
+/* ── Step indicator: 4 segments + named steps ── */
+.vf-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.vf-seg { height: 3px; border-radius: 2px; background: var(--color-line); position: relative; overflow: hidden; }
+.vf-seg::after { content: ""; position: absolute; inset: 0; background: var(--color-gold); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-out-expo); }
+.vf-seg[data-state="done"]::after, .vf-seg[data-state="current"]::after { transform: scaleX(1); }
+.vf-seg[data-state="done"]::after { background: var(--color-gold-lo); }
+.vf-step-name { font-size: 0.75rem; font-weight: 600; color: var(--color-dim); line-height: 1.25; }
+.vf-step-name[data-state="current"] { color: var(--color-bone); }
+.vf-step-name[data-state="done"] { color: var(--color-mute); }
+
+/* Big numerals inside the calculator: Bebas, like their result slides. */
+.vf-stat { font-family: var(--font-display); font-weight: 400; line-height: 0.85; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.vf-label { font-size: 0.8rem; font-weight: 600; color: var(--color-mute); }
 
 /* ── Range slider ── */
 .vf-range {
@@ -65,27 +40,28 @@
 .vf-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-gold-lo), var(--color-gold-hi) var(--fill), var(--color-line) var(--fill));
+  background: linear-gradient(90deg, var(--color-gold) var(--fill), var(--color-line) var(--fill));
 }
 .vf-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--color-line); }
-.vf-range::-moz-range-progress { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--color-gold-lo), var(--color-gold-hi)); }
+.vf-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--color-gold); }
 .vf-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 26px;
   height: 26px;
   margin-top: -10px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--color-bone), var(--color-gold-hi) 45%, var(--color-gold));
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-gold) 16%, transparent), 0 6px 18px -4px color-mix(in oklab, var(--color-ink) 80%, transparent);
+  background: var(--color-gold);
+  border: 3px solid var(--color-ink-2);
+  box-shadow: 0 0 0 1px var(--color-gold), 0 4px 10px -2px color-mix(in oklab, black 70%, transparent);
   transition: transform .25s var(--ease-out-expo), box-shadow .25s;
 }
 .vf-range::-moz-range-thumb {
   width: 26px;
   height: 26px;
-  border: 0;
+  border: 3px solid var(--color-ink-2);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, var(--color-bone), var(--color-gold-hi) 45%, var(--color-gold));
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-gold) 16%, transparent);
+  background: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
 }
 .vf-range:active::-webkit-slider-thumb { transform: scale(1.12); }
 .vf-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 5px var(--color-gold-hi); }
@@ -98,7 +74,8 @@
   border: 0;
   border-bottom: 1px solid var(--color-line);
   color: var(--color-bone);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   font-size: 1.05rem;
   text-align: right;
@@ -198,11 +175,15 @@ input:focus-visible + .vf-option { outline: 2px solid var(--color-gold); outline
 .vf-sticky[data-show="false"] { transform: translateY(140%); opacity: 0; pointer-events: none; }
 
 /* Dialog backdrop */
-.vf-backdrop { background: color-mix(in oklab, var(--color-ink) 78%, transparent); backdrop-filter: blur(6px); }
+.vf-backdrop { background: color-mix(in oklab, var(--color-ink) 86%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .vf-card::before { animation: none; }
+  .vf-seg::after { transition: none; }
 }
+
+/* ── Proof strip on /auditoria (cream) ── */
+.vf-proof-media { position: relative; overflow: hidden; border-radius: 0.9rem; background: var(--color-cream-2); }
+.vf-proof-media img, .vf-proof-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ── Print: only the self-serve guide ── */
 @media print {
@@ -211,4 +192,6 @@ input:focus-visible + .vf-option { outline: 2px solid var(--color-gold); outline
   .vf-print { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 24px; }
   .vf-print .vf-no-print { display: none !important; }
   .vf-print li { border-color: gray !important; break-inside: avoid; }
+}
+
 }

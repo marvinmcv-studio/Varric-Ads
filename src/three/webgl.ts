@@ -12,7 +12,7 @@ export function hasWebGL(): boolean {
 
 /** Particle budget by device class. */
 export function particleBudget(mobile: boolean): number {
-  if (mobile) return 8000;
+  if (mobile) return 6500;
   const cores = navigator.hardwareConcurrency || 4;
   return cores <= 4 ? 18000 : 30000;
 }

@@ -1,13 +1,21 @@
 /**
- * Cursor — desktop-only (pointer: fine) gold dot + lagging ring.
- * Ring grows over a / button / [data-cursor="hover"] and shows `data-cursor-label` text when present.
- * Not rendered on touch devices or with reduced motion. The native cursor stays for text inputs.
+ * Cursor (OWNER: shell agent) — desktop only (pointer: fine, no reduced motion).
+ * A small gold dot + a lagging hairline ring. Modes:
+ *   hover  — a / button / [data-cursor="hover"]: ring tightens, dot hides.
+ *   label  — [data-cursor-label="Ver"]: ring becomes a solid gold disc with the label (e.g. over reels).
+ *   play   — [data-cursor="play"] or a labelled <video>: solid gold disc with a play glyph.
+ * The ring is drawn at full size and scaled down at rest, so the label renders crisp at scale 1.
  */
 import { useEffect, useRef, useState } from "react";
 import { gsap, prefersReducedMotion } from "../lib/motion";
 
-const HOVER_SEL = 'a, button, [role="button"], summary, label, select, [data-cursor="hover"], [data-cursor-label]';
+const HOVER_SEL = 'a, button, [role="button"], summary, label, select, [data-cursor="hover"]';
+const LABEL_SEL = "[data-cursor-label]";
+const PLAY_SEL = '[data-cursor="play"], video:not([aria-hidden="true"])';
 const STYLE_ID = "varric-cursor-style";
+const REST = 0.36; // 88px ring → ~32px at rest
+
+type Mode = "none" | "hover" | "label" | "play";
 
 export default function Cursor() {
   const [enabled] = useState(() =>
@@ -15,11 +23,12 @@ export default function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
+  const play = useRef<HTMLSpanElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!enabled || !dot.current || !ring.current) return;
-    const d = dot.current, r = ring.current, l = label.current!, f = fill.current!;
+    const d = dot.current, r = ring.current, l = label.current!, p = play.current!, f = fill.current!;
     const html = document.documentElement;
 
     if (!document.getElementById(STYLE_ID)) {
@@ -31,13 +40,28 @@ export default function Cursor() {
     }
 
     gsap.set([d, r], { xPercent: -50, yPercent: -50, autoAlpha: 0 });
-    const dx = gsap.quickTo(d, "x", { duration: 0.12, ease: "power3.out" });
-    const dy = gsap.quickTo(d, "y", { duration: 0.12, ease: "power3.out" });
-    const rx = gsap.quickTo(r, "x", { duration: 0.55, ease: "power3.out" });
-    const ry = gsap.quickTo(r, "y", { duration: 0.55, ease: "power3.out" });
+    gsap.set(r, { scale: REST });
+    gsap.set([l, p], { autoAlpha: 0 });
+    gsap.set(f, { scale: 0 });
+    const dx = gsap.quickTo(d, "x", { duration: 0.1, ease: "power3.out" });
+    const dy = gsap.quickTo(d, "y", { duration: 0.1, ease: "power3.out" });
+    const rx = gsap.quickTo(r, "x", { duration: 0.5, ease: "power3.out" });
+    const ry = gsap.quickTo(r, "y", { duration: 0.5, ease: "power3.out" });
 
     let visible = false;
-    let hovering: Element | null = null;
+    let current: Element | null = null;
+    let mode: Mode = "none";
+
+    const apply = (next: Mode, text = "") => {
+      mode = next;
+      const solid = next === "label" || next === "play";
+      if (next === "label") l.textContent = text;
+      gsap.to(r, { scale: solid ? 1 : next === "hover" ? 0.6 : REST, borderColor: solid ? "rgba(193,163,65,0)" : "rgba(193,163,65,0.7)", duration: 0.55, ease: "expo.out", overwrite: "auto" });
+      gsap.to(f, { scale: solid ? 1 : 0, duration: 0.55, ease: "expo.out", overwrite: "auto" });
+      gsap.to(l, { autoAlpha: next === "label" ? 1 : 0, duration: 0.25, overwrite: "auto" });
+      gsap.to(p, { autoAlpha: next === "play" ? 1 : 0, duration: 0.25, overwrite: "auto" });
+      gsap.to(d, { scale: next === "none" ? 1 : 0, duration: 0.3, ease: "power3.out", overwrite: "auto" });
+    };
 
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -50,44 +74,47 @@ export default function Cursor() {
       dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
     };
     const over = (e: PointerEvent) => {
-      const t = (e.target as Element | null)?.closest?.(HOVER_SEL) ?? null;
-      if (t === hovering) return;
-      hovering = t;
-      const text = (t as HTMLElement | null)?.dataset?.cursorLabel ?? "";
-      l.textContent = text;
-      gsap.to(r, { scale: t ? (text ? 2.6 : 1.7) : 1, duration: 0.45, ease: "expo.out" });
-      gsap.to(f, { scale: text ? 1 : 0, duration: 0.45, ease: "expo.out" });
-      gsap.to(l, { autoAlpha: text ? 1 : 0, duration: 0.25 });
-      gsap.to(d, { scale: t ? 0 : 1, duration: 0.3, ease: "power3.out" });
+      const el = e.target as Element | null;
+      if (!el?.closest) return;
+      const lab = el.closest<HTMLElement>(LABEL_SEL);
+      const ply = lab ? null : el.closest(PLAY_SEL);
+      const hov = lab || ply ? null : el.closest(HOVER_SEL);
+      const t = lab ?? ply ?? hov;
+      if (t === current) return;
+      current = t;
+      if (lab) apply("label", lab.dataset.cursorLabel || "Ver");
+      else if (ply) apply("play");
+      else if (hov) apply("hover");
+      else if (mode !== "none") apply("none");
     };
-    const leaveWin = () => {
-      visible = false;
-      gsap.to([d, r], { autoAlpha: 0, duration: 0.25 });
-    };
-    const down = () => gsap.to(r, { scale: "-=0.25", duration: 0.15, yoyo: true, repeat: 1 });
+    const leaveWin = () => { visible = false; gsap.to([d, r], { autoAlpha: 0, duration: 0.25 }); };
+    const down = () => gsap.to(f, { scale: mode === "label" || mode === "play" ? 0.88 : 0, duration: 0.15, yoyo: true, repeat: 1 });
 
     window.addEventListener("pointermove", move, { passive: true });
     document.addEventListener("pointerover", over, { passive: true });
-    document.documentElement.addEventListener("pointerleave", leaveWin);
+    html.addEventListener("pointerleave", leaveWin);
     window.addEventListener("pointerdown", down);
     return () => {
       window.removeEventListener("pointermove", move);
       document.removeEventListener("pointerover", over);
-      document.documentElement.removeEventListener("pointerleave", leaveWin);
+      html.removeEventListener("pointerleave", leaveWin);
       window.removeEventListener("pointerdown", down);
       html.classList.remove("has-cursor");
-      gsap.killTweensOf([d, r, l, f]);
+      gsap.killTweensOf([d, r, l, p, f]);
     };
   }, [enabled]);
 
   if (!enabled) return null;
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[200]">
-      <div ref={ring} className="fixed left-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border border-gold/60">
-        <span ref={fill} className="absolute inset-0 scale-0 rounded-full bg-gold" />
-        <span ref={label} className="relative invisible whitespace-nowrap font-mono text-[0.32rem] font-medium uppercase tracking-[0.14em] text-ink opacity-0" />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[210]">
+      <div ref={ring} className="fixed left-0 top-0 flex size-[88px] items-center justify-center rounded-full border-[2.5px]" style={{ borderColor: "rgba(193,163,65,0.7)" }}>
+        <span ref={fill} className="absolute inset-0 rounded-full bg-gold" />
+        <span ref={label} className="relative font-sans text-[0.8rem] font-bold uppercase tracking-[0.12em] text-ink" />
+        <span ref={play} className="absolute inset-0 grid place-items-center text-ink">
+          <svg viewBox="0 0 24 24" className="size-6 translate-x-[2px]" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z" /></svg>
+        </span>
       </div>
-      <div ref={dot} className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-gold-hi" />
+      <div ref={dot} className="fixed left-0 top-0 size-1.5 rounded-full bg-gold-hi" />
     </div>
   );
 }

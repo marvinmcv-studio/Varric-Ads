@@ -10,7 +10,7 @@ import { emit, EVT } from "../../lib/events";
 import { track } from "../../lib/analytics";
 import { gsap, getLenis, prefersReducedMotion } from "../../lib/motion";
 import { KEYS, isLeadCaptured, readJSON, writeJSON } from "./storage";
-import { Accent, IconArrow, IconClose } from "./ui";
+import { Accent, IconArrow, IconClose, withPeriod } from "./ui";
 
 const MIN_DWELL_MS = 6000;
 
@@ -125,14 +125,12 @@ export default function ExitIntent() {
     <div ref={dialogRef} className="vf-backdrop fixed inset-0 z-[60] grid place-items-end p-3 sm:place-items-center sm:p-6"
       onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="vf-exit-h" aria-describedby="vf-exit-d"
-        className="vf-card grain relative w-full max-w-lg p-6 sm:p-9">
-        <div className="vf-card-glow" aria-hidden="true" />
+        className="vf-card relative w-full max-w-lg p-6 sm:p-9">
         <button type="button" onClick={close} aria-label="Cerrar"
           className="absolute right-3 top-3 grid size-11 place-items-center rounded-full text-mute transition-colors hover:text-bone">
           <IconClose className="size-5" />
         </button>
-        <p className="eyebrow">— Antes de irte</p>
-        <h2 id="vf-exit-h" className="h2 mt-4 pr-8 text-[clamp(1.6rem,6vw,2.3rem)] text-bone"><Accent text={exitHeadline.text} /></h2>
+        <h2 id="vf-exit-h" className="h2 pr-8 text-[clamp(2.2rem,7vw,3rem)] text-bone"><Accent text={withPeriod(exitHeadline.text)} /></h2>
         <p id="vf-exit-d" className="mt-4 text-[0.95rem] leading-relaxed text-mute">
           {exitHeadline.sub} {cta.before.next}
         </p>

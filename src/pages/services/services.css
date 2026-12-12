@@ -1,0 +1,38 @@
+/* /servicios + /metodo local styles (OWNER: services agent). */
+
+/* ── Los 4 Pilares: stacked by default (mobile, reduced motion, no JS); JS adds .is-pinned on desktop. */
+.pl-panel { position: relative; }
+.pl-rail { display: none; }
+.pl-root.is-pinned .pl-stage { position: relative; height: 100svh; overflow: hidden; }
+.pl-root.is-pinned .pl-panel { position: absolute; inset: 0; }
+.pl-root.is-pinned .pl-inner { height: 100%; padding-right: 7rem; }
+.pl-root.is-pinned .pl-rail { display: flex; }
+.pl-num { font-size: clamp(6rem, 30vw, 11rem); }
+.pl-root.is-pinned .pl-num { font-size: min(13vw, 24svh); }
+
+.pl-fadein { animation: svc-fade 0.9s var(--ease-out-expo) both; }
+@keyframes svc-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Included list: hover preview follows the cursor (desktop pointer only) */
+.inc-preview { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 40; opacity: 0; }
+@media (hover: none) { .inc-preview { display: none; } }
+
+/* Strike that draws across a word */
+.svc-strike { position: relative; display: inline-block; }
+.svc-strike::after { content: ""; position: absolute; left: -0.04em; right: -0.04em; top: 52%; height: 0.08em; background: currentColor; transform-origin: left; transform: scaleX(var(--strike, 1)); }
+
+/* Range input for the ROAS check */
+.svc-range { -webkit-appearance: none; appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: pointer; }
+.svc-range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--color-gold) var(--fill, 50%), #cfc6b4 var(--fill, 50%)); }
+.svc-range::-moz-range-track { height: 4px; border-radius: 4px; background: #cfc6b4; }
+.svc-range::-moz-range-progress { height: 4px; border-radius: 4px; background: var(--color-gold); }
+.svc-range::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -10px; width: 24px; height: 24px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--color-gold); }
+.svc-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--color-gold); }
+.svc-range:focus-visible { outline: 2px solid var(--color-gold-ink); outline-offset: 2px; }
+
+/* ── ROAS meter (/metodo): flow by default; JS adds .is-pinned */
+.rm-panel + .rm-panel { margin-top: 2.5rem; }
+.rm-root.is-pinned .rm-stage { min-height: 100svh; }
+.rm-root.is-pinned .rm-panels { min-height: 13rem; }
+.rm-root.is-pinned .rm-panel { position: absolute; inset: 0 0 auto 0; margin: 0; }
+@media (max-width: 1023.98px) { .rm-root.is-pinned .rm-stage { align-content: start; padding-top: 5.5rem; gap: 1rem; } .rm-root.is-pinned .rm-panels { margin-top: 1.25rem; min-height: 11.5rem; } }

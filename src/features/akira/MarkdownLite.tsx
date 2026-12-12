@@ -1,9 +1,19 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, createContext, useContext, type ReactNode } from "react";
 import { stripTags } from "./akira.protocol";
+import { Link } from "../../router/Router";
+
+/** Called after a same-site link in a reply is clicked (the widget closes the mobile sheet). */
+export const AkiraNavContext = createContext<(() => void) | null>(null);
+
+function InternalLink({ to, children }: { to: string; children: ReactNode }) {
+  const after = useContext(AkiraNavContext);
+  return <Link to={to} onClick={() => after?.()}>{children}</Link>;
+}
 
 /**
  * Safe "markdown-lite" for model output: **bold**, [text](url), bare URLs, @varric.ads and line breaks.
- * Builds React nodes only — never injects HTML. Links are restricted to http(s) and same-site paths.
+ * Builds React nodes only — never injects HTML. Links are restricted to http(s) and same-site paths;
+ * same-site paths ("/casos/lions") use the client router.
  */
 const TOKEN = /(\*\*[^*\n]+\*\*)|(\[[^\]\n]{1,120}\]\((?:https?:\/\/|\/)[^\s)]{0,300}\))|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?¿¡"'])|(@varric\.ads\b)/g;
 
@@ -18,10 +28,8 @@ function safeHref(href: string): string | null {
 function link(href: string, label: string, key: string): ReactNode {
   const safe = safeHref(href);
   if (!safe) return label;
-  const external = !safe.startsWith("/");
-  return (
-    <a key={key} href={safe} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{label}</a>
-  );
+  if (safe.startsWith("/")) return <InternalLink key={key} to={safe}>{label}</InternalLink>;
+  return <a key={key} href={safe} target="_blank" rel="noopener noreferrer">{label}</a>;
 }
 
 function inline(line: string, lk: string): ReactNode[] {

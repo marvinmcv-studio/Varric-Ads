@@ -58,7 +58,7 @@ export default function LeadForm({
     <form noValidate onSubmit={submit} className="grid gap-8" aria-describedby={`${id}-consent`}>
       <QualificationGate value={qualification} onChange={onQualification} showErrors={tried} />
 
-      <div className="hairline" aria-hidden="true" />
+      <div className="h-px bg-line" aria-hidden="true" />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

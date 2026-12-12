@@ -15,9 +15,11 @@ import NumbersStep from "./steps/NumbersStep";
 import DiagnosisStep from "./steps/DiagnosisStep";
 import LeadForm from "./LeadForm";
 import DeltaResultsView from "./DeltaResultsView";
-import { IconArrow, IconBack } from "./ui";
+import { Accent, IconArrow, IconBack } from "./ui";
 
-const STEPS = ["Tus números", "Diagnóstico", "Desbloqueá tu reporte", "Tu reporte"] as const;
+const STEPS = ["Tus números", "Diagnóstico", "Tus datos", "Tu reporte"] as const;
+/** Step headings (Bebas, gold accent via *…*, ending with a period like their slides). */
+const HEADINGS = ["Tus *números*.", "¿Dónde se *escapa*?", "Desbloqueá tu *reporte*.", "Tu reporte."] as const;
 
 const emptyContact: ContactState = { name: "", whatsapp: "", email: "", business: "", country: "BO", website: "" };
 const initialState = (): FunnelState => ({
@@ -146,38 +148,40 @@ export default function InteractiveLeadMagnet({ source = "calculator" }: { sourc
     dir.current = -1;
   };
 
-  const pct = ((step + 1) / STEPS.length) * 100;
+  const segState = (i: number) => (i < step ? "done" : i === step ? "current" : "todo");
 
   return (
-    <div ref={cardRef} className="vf-card grain p-4 sm:p-8 lg:p-10">
-      <div className="vf-card-glow" aria-hidden="true" />
-
-      {/* Header: counter, title, back, progress */}
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-mute" aria-hidden="true">
-          Paso <span className="text-gold-hi">{String(step + 1).padStart(2, "0")}</span> / {String(STEPS.length).padStart(2, "0")}
-        </p>
+    <div ref={cardRef} className="vf-card p-4 sm:p-8 lg:p-10">
+      {/* Step indicator: 4 named segments (progressbar for AT), back button on steps 2–3 */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1" role="progressbar" aria-label="Progreso" aria-valuemin={1} aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1} aria-valuetext={`Paso ${step + 1} de ${STEPS.length}: ${STEPS[step]}`}>
+          <div className="vf-steps" aria-hidden="true">
+            {STEPS.map((s, i) => <span key={s} className="vf-seg" data-state={segState(i)} />)}
+          </div>
+          <ol className="vf-steps mt-2.5 max-sm:hidden" aria-hidden="true">
+            {STEPS.map((s, i) => <li key={s} className="vf-step-name" data-state={segState(i)}>{s}</li>)}
+          </ol>
+          <p className="mt-2.5 text-xs font-semibold text-mute sm:hidden" aria-hidden="true">
+            <span className="text-bone">{step + 1}</span> de {STEPS.length} · {STEPS[step]}
+          </p>
+        </div>
         {(step === 1 || step === 2) && (
           <button type="button" onClick={() => goTo((step - 1) as FunnelState["step"])}
-            className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-mute transition-colors hover:text-bone">
+            className="-mr-2 -mt-3 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 text-sm text-mute transition-colors hover:text-bone">
             <IconBack className="size-4" /> Atrás
           </button>
         )}
       </div>
-      <div className="mt-3 h-[3px] overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Progreso"
-        aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} aria-valuetext={`Paso ${step + 1} de ${STEPS.length}: ${STEPS[step]}`}>
-        <div className="h-full rounded-full"
-          style={{ width: `${pct}%`, background: "linear-gradient(90deg, var(--color-gold-lo), var(--color-gold-hi))", transition: "width .8s var(--ease-out-expo)" }} />
-      </div>
 
       <div ref={bodyRef} className="mt-7">
         {step !== 3 && (
-          <h3 ref={headingRef} tabIndex={-1} className="font-display text-xl font-extrabold uppercase leading-tight tracking-[-0.01em] text-bone outline-none sm:text-2xl">
-            {STEPS[step]}
-            <span className="sr-only">. Paso {step + 1} de {STEPS.length}.</span>
+          <h3 ref={headingRef} tabIndex={-1} className="h3 text-bone outline-none">
+            <Accent text={HEADINGS[step]} />
+            <span className="sr-only"> Paso {step + 1} de {STEPS.length}.</span>
           </h3>
         )}
-        {step === 3 && <h3 ref={headingRef} tabIndex={-1} className="sr-only">Tu reporte</h3>}
+        {step === 3 && <h3 ref={headingRef} tabIndex={-1} className="sr-only">Tu reporte de fugas</h3>}
 
         {step === 0 && (
           <div className="mt-6">
@@ -186,13 +190,13 @@ export default function InteractiveLeadMagnet({ source = "calculator" }: { sourc
               <button type="button" className="btn btn-gold min-h-11 justify-center" onClick={nextFromNumbers}>
                 Ver dónde pierdo plata <IconArrow className="size-4" />
               </button>
-              <p className="text-xs text-mute">Paso 1 de 3 · sin registrarte</p>
+              <p className="text-xs text-mute">Sin registrarte. Ves el resultado al final.</p>
             </div>
           </div>
         )}
 
         {step === 1 && (
-          <div className="mt-2">
+          <div className="mt-3">
             <p className="text-[0.95rem] leading-relaxed text-mute">
               <span className="text-bone">{cta.during.command}.</span> {cta.during.next} {cta.during.reason}
             </p>
@@ -210,7 +214,7 @@ export default function InteractiveLeadMagnet({ source = "calculator" }: { sourc
               <button type="button" className="btn btn-gold min-h-11 justify-center" onClick={nextFromDiagnosis}>
                 Desbloquear mi reporte <IconArrow className="size-4" />
               </button>
-              <p className="font-mono text-xs text-mute vf-tabular" aria-live="polite">
+              <p className="text-xs font-semibold text-mute vf-tabular" aria-live="polite">
                 {diagHint
                   ? <span className="text-loss">Te faltan {leakQuestions.length - answeredCount} respuestas.</span>
                   : <>{answeredCount} / {leakQuestions.length} respondidas</>}
@@ -220,7 +224,7 @@ export default function InteractiveLeadMagnet({ source = "calculator" }: { sourc
         )}
 
         {step === 2 && (
-          <div className="mt-2">
+          <div className="mt-3">
             <p className="text-[0.95rem] leading-relaxed text-mute">
               Tu reporte está listo. Contanos un poco de tu negocio y te lo mostramos acá mismo.
             </p>

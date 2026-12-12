@@ -87,7 +87,7 @@ export default function SplitHeadline({
       <Fragment key={i}>
       <span aria-hidden="true"
         style={{ display: "inline-block", overflow: "hidden", verticalAlign: "top",
-          paddingBottom: "0.12em", marginBottom: "-0.12em", paddingRight: w.accent ? "0.08em" : undefined,
+          paddingTop: "0.16em", marginTop: "-0.16em", paddingBottom: "0.12em", marginBottom: "-0.12em", paddingRight: w.accent ? "0.08em" : undefined,
           marginRight: w.accent ? "-0.08em" : undefined }}>
         <span data-split-inner style={{ display: "inline-block", transformOrigin: "0% 100%", willChange: "transform" }}>
           {inner}

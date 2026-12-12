@@ -5,6 +5,8 @@ import { BOOKING_URL, WHATSAPP_NUMBER, brand, cta } from "../lead-funnel/funnel.
 import { EVT, emit, on } from "../../lib/events";
 import { track } from "../../lib/analytics";
 import { getLenis } from "../../lib/motion";
+import { useRouter } from "../../router/Router";
+import { AkiraNavContext } from "./MarkdownLite";
 import { KEYS as FUNNEL_KEYS, isLeadCaptured, markLeadCaptured } from "../lead-funnel/storage";
 import AkiraOrb from "./AkiraOrb";
 import MarkdownLite, { toSpeech } from "./MarkdownLite";
@@ -12,8 +14,8 @@ import { useAkiraChat, type ChatMessage } from "./useAkiraChat";
 import { canListen, canSpeak, listen, speak, stopSpeaking, type Listener } from "./voice";
 import { IconArrow, IconCheck, IconClose, IconMic, IconRefresh, IconSend, IconSpeaker, IconStop, IconWhatsApp } from "./icons";
 
-const QUICK_REPLIES = ["¿Qué es la Regla 1‑3?", "¿Cuánto cuesta?", "Quiero una auditoría", "¿Trabajan con TikTok?"];
-const PROACTIVE_TEXT = "Hola 👋 Soy Akira. ¿Querés saber si tu publicidad cumple la Regla 1‑3?";
+const QUICK_REPLIES = ["¿Qué es la Regla 1‑3?", "Mostrame un caso real", "¿Cuánto cuesta?", "Quiero una auditoría"];
+const PROACTIVE_TEXT = "Hola, soy Akira. ¿Querés saber si tu publicidad cumple la Regla 1‑3?";
 const PROACTIVE_DELAY_MS = 12_000;
 const PROACTIVE_KEY = "akira:proactive";
 const VOICE_KEY = "akira:voice";
@@ -65,9 +67,10 @@ function proactiveAllowed(): boolean {
   return true;
 }
 
-/** Opens the free calculator: in-page if the #auditoria section exists, else the standalone funnel route. */
-export function goToCalculator() {
+/** Opens the free calculator: in-page if the #auditoria section exists, else the standalone funnel route (client-side). */
+export function goToCalculator(navigate?: (to: string) => void) {
   if (document.getElementById("auditoria")) emit(EVT.openAudit);
+  else if (navigate) navigate("/auditoria");
   else window.location.assign("/auditoria");
 }
 
@@ -106,8 +109,8 @@ function BookingCard({ onCalculator }: { onCalculator: () => void }) {
     ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hola Varric, quiero reservar mi Auditoría 1‑3.")}`
     : "";
   return (
-    <div className="mt-3 rounded-2xl border border-line bg-ink p-4">
-      <p className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-gold">Auditoría 1‑3 · gratis · 30 min</p>
+    <div className="mt-3 rounded-xl border border-line bg-ink p-4">
+      <p className="text-[0.75rem] font-semibold text-gold">Auditoría 1‑3 · gratis · 30 minutos</p>
       <p className="mt-1.5 text-[0.95rem] font-semibold leading-snug text-bone">{cta.afterQualified.command}</p>
       <p className="mt-1 text-[0.82rem] leading-relaxed text-mute">{cta.afterQualified.next}</p>
       <div className="mt-3 flex flex-col gap-2">
@@ -198,10 +201,13 @@ export default function AkiraWidget() {
     if (restoreFocus) requestAnimationFrame(() => launcherRef.current?.focus({ preventScroll: true }));
   }, []);
 
+  const { navigate } = useRouter();
   const openCalculator = useCallback(() => {
     close(false);
-    window.setTimeout(goToCalculator, 280);
-  }, [close]);
+    window.setTimeout(() => goToCalculator(navigate), 280);
+  }, [close, navigate]);
+  // Same-site links in Akira's replies navigate client-side; the phone sheet closes so the page is visible.
+  const onInternalNav = useCallback(() => { if (window.matchMedia("(max-width: 639.98px)").matches) close(false); }, [close]);
 
   const { messages, busy, send, reset } = useAkiraChat({
     onAction: (a) => {
@@ -367,7 +373,7 @@ export default function AkiraWidget() {
       {bubble && !open && !bubbleSuppressed && (
         <div className="akira-bubble p-4 pr-11" role="status">
           <button type="button" onClick={() => doOpen("proactive")} className="text-left text-[0.92rem] leading-snug text-bone">
-            <span className="mb-1 flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-gold">
+            <span className="mb-1 flex items-center gap-2 text-[0.75rem] font-semibold text-gold">
               <span className="akira-dot" aria-hidden /> Akira · ahora
             </span>
             {PROACTIVE_TEXT}
@@ -393,12 +399,10 @@ export default function AkiraWidget() {
         aria-label={open ? "Cerrar chat con Akira" : "Abrir chat con Akira, recepcionista con IA de Varric"}
         onClick={() => (open ? close() : doOpen("launcher"))}
       >
-        <span className="akira-orb-wrap"><AkiraOrb size={46} active={busy} /></span>
-        <span className="akira-launcher-label flex flex-col items-start leading-none">
-          <span className="text-[0.95rem] font-bold tracking-wide">Akira</span>
-          <span className="mt-1 flex items-center gap-1.5 text-[0.7rem] font-medium text-mute">
-            <span className="akira-dot !size-1.5" aria-hidden /> {open ? "Cerrar" : "En línea 24/7"}
-          </span>
+        <span className="akira-orb-wrap"><AkiraOrb size={40} active={busy} /></span>
+        <span className="akira-launcher-label flex items-center gap-2 leading-none">
+          <span className="text-[0.92rem] font-bold">{open ? "Cerrar" : "Akira"}</span>
+          {!open && <span className="akira-dot !size-1.5" aria-hidden />}
         </span>
       </button>
 
@@ -446,7 +450,9 @@ export default function AkiraWidget() {
 
           {/* Message log */}
           <ol ref={logRef} className="akira-log flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-5" aria-live="polite" aria-relevant="additions text" aria-busy={busy} role="log">
-            {messages.map((m) => <MessageRow key={m.id} m={m} onCalculator={openCalculator} />)}
+            <AkiraNavContext.Provider value={onInternalNav}>
+              {messages.map((m) => <MessageRow key={m.id} m={m} onCalculator={openCalculator} />)}
+            </AkiraNavContext.Provider>
             {!hasUserMsg && (
               <li className="mt-1 flex flex-wrap gap-2" aria-label="Preguntas rápidas">
                 {QUICK_REPLIES.map((q) => (
