@@ -172,7 +172,7 @@ function Story() {
               <ol className="relative mt-4">
                 {STORY.map((s, i) => (
                   <li key={s.text} data-story-line className={`${i === 0 ? "relative" : "absolute inset-x-0 top-0"}`}>
-                    <div className="-mt-[0.16em] overflow-hidden pb-[0.08em] pt-[0.16em]">
+                    <div className="-mt-[0.22em] overflow-hidden pb-[0.08em] pt-[0.22em] text-[clamp(2.6rem,6.2vw,6rem)]">
                       <p data-story-in className="h1 text-[clamp(2.6rem,6.2vw,6rem)]" style={i ? { visibility: "hidden" } : undefined}
                         dangerouslySetInnerHTML={{ __html: s.text.replace(/\*([^*]+)\*/g, "<em>$1</em>") }} />
                     </div>

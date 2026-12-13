@@ -153,7 +153,7 @@ export default function SiteFooter() {
         </div>
 
         {/* ── 3. Sign-off ── */}
-        <div data-ft-sign aria-hidden="true" className="pointer-events-none mt-10 flex select-none items-end justify-center gap-[1.5vw] overflow-hidden pb-[2vw] md:mt-14">
+        <div data-ft-sign aria-hidden="true" className="pointer-events-none mt-10 flex select-none items-end justify-center gap-[1.5vw] overflow-hidden pb-[calc(2vw+5.5rem)] md:mt-14 md:pb-[2vw]">
           <VMark draw strokeWidth={4.2} className="mb-[0.6vw] h-[21vw] w-auto shrink-0 text-gold" />
           <span className="flex font-display leading-[0.78] text-bone text-[30vw]">
             {"ARRIC".split("").map((ch, i) => (
