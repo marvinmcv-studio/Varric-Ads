@@ -31,15 +31,20 @@ export function Reel({ src, poster, title, className = "", rounded = "rounded-[1
   const ref = useRef<HTMLVideoElement>(null);
   const inView = useInView(ref);
   const [sound, setSound] = useState(false);
+  const wasInView = useRef(false);
   useEffect(() => {
     const v = ref.current; if (!v) return;
-    if (!inView) { v.pause(); return; }
+    // Pause only when the reel actually leaves the screen (not on the sound toggle itself).
+    if (!inView) { if (wasInView.current) v.pause(); wasInView.current = false; return; }
+    wasInView.current = true;
     if (!sound && !prefersReducedMotion()) v.play().catch(() => {});
   }, [inView, sound]);
   const playWithSound = () => {
     const v = ref.current; if (!v) return;
-    v.muted = false; v.currentTime = 0; v.controls = true; setSound(true);
-    v.play().catch(() => {}); track("video_played", { title });
+    // Some other reel may already be playing with sound: only one voice at a time.
+    document.querySelectorAll("video").forEach((o) => { if (o !== v && !o.muted) { o.muted = true; } });
+    v.muted = false; v.volume = 1; v.preload = "auto"; v.currentTime = 0; v.controls = true; setSound(true);
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); track("video_played", { title });
   };
   return (
     <figure className={`relative overflow-hidden bg-ink-3 ${rounded} ${className}`}>

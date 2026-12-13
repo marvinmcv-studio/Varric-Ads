@@ -275,6 +275,13 @@ export default function AkiraWidget() {
     return () => { clearTimeout(t); clearInterval(poll); };
   }, []);
 
+  // The teaser is a nudge, not furniture: it tucks itself away after a while.
+  useEffect(() => {
+    if (!bubble) return;
+    const t = window.setTimeout(() => setBubble(false), 14000);
+    return () => clearTimeout(t);
+  }, [bubble]);
+
   // Focus on open; Esc to close; body scroll lock + focus trap for the mobile sheet.
   useEffect(() => {
     if (!open) return;

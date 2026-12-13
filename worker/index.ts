@@ -2,6 +2,7 @@ import type { Env } from "./env";
 import { json } from "./env";
 import { handleCapture } from "./routes/capture";
 import { handleAkira } from "./routes/akira";
+import { serveMedia } from "./media";
 
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -20,6 +21,13 @@ export default {
         return json({ ok: false, error: "server_error" }, 500);
       }
     }
-    return env.ASSETS.fetch(req);
+    if (url.pathname.startsWith("/media/") && (req.method === "GET" || req.method === "HEAD")) return serveMedia(req, env);
+    const res = await env.ASSETS.fetch(req);
+    // Hashed build output never changes: cache it for a year.
+    if (url.pathname.startsWith("/assets/") && res.ok) {
+      const h = new Headers(res.headers); h.set("cache-control", "public, max-age=31536000, immutable");
+      return new Response(res.body, { status: res.status, headers: h });
+    }
+    return res;
   },
 } satisfies ExportedHandler<Env>;
