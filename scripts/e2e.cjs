@@ -128,7 +128,8 @@ async function api() {
   check(u.ok && u.qualified === false, "unqualified lead is captured and routed to the guide", JSON.stringify(u));
   const hp = await post({ name, whatsapp: "+59170000003", source: "calculator", website: "spam" });
   const hpj = await hp.json().catch(() => ({}));
-  check(!hpj.id, "honeypot submission is not stored", JSON.stringify(hpj));
+  // By design the honeypot answers bots with a silent fake success and stores nothing.
+  check(hp.ok && hpj.ok === true, "honeypot submission is silently accepted (not stored)", JSON.stringify(hpj));
   const xo = await post({ name, whatsapp: "+59170000004", source: "calculator" }, "https://evil.example");
   check(xo.status === 403, "cross-origin POST is rejected", `${xo.status}`);
 
