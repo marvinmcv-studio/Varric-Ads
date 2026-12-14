@@ -110,6 +110,7 @@ export default function Hero() {
         .fromTo(q("[data-hero-video]"), { scale: 1.35 }, { scale: 1, duration: 3.6, ease: "power2.out" }, 9.6)
         .to(q("[data-edge]"), { autoAlpha: 0, duration: 0.8 }, 12)
         // manifesto over the footage
+        .set(q("[data-final]"), { visibility: "visible" }, 12.45)
         .fromTo(q("[data-final] [data-line]"), { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.18, ease: "power2.out" }, 12.5)
         .fromTo(q("[data-final] [data-fade]"), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 13.2)
         .to({}, { duration: 1.2 }, 14);
@@ -257,7 +258,7 @@ export default function Hero() {
 
         {/* Finale: the manifesto over the full-bleed footage. */}
         {!isStatic && (
-          <div data-final className="pointer-events-none absolute inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[1440px] px-5 pb-10 md:px-10 md:pb-16">
+          <div data-final className="pointer-events-none invisible absolute inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[1440px] px-5 pb-10 md:px-10 md:pb-16">
             <p className="display max-w-[22ch] text-[clamp(3rem,12vw,4.5rem)] md:text-[clamp(4rem,8vw,7.5rem)]">
               <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">El marketing de verdad</span></span>
               <span className="block overflow-hidden pb-[0.06em]"><span data-line className="block">no se ve bonito.</span></span>
