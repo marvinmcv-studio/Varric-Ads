@@ -1,15 +1,17 @@
 /**
  * HoverVideo — silent loop that plays while its card is hovered/focused (fine pointers) or while on screen
- * (touch). Poster shows otherwise. preload="none", muted, inline. Candidate for components/media.
+ * (touch). Poster shows otherwise. Buffers once near the viewport, muted, inline. Candidate for components/media.
  *
  *   <HoverVideo src="/media/loops/diego.mp4" poster="/media/home/loop-diego.jpg" group />
  * With `group`, hover is taken from the closest ancestor with [data-hover-group] (the whole card link).
  */
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "../../lib/motion";
+import { useWarmVideo } from "../../components/media/Video";
 
 export function HoverVideo({ src, poster, className = "", group = true }: { src: string; poster: string; className?: string; group?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  useWarmVideo(ref, false, "50% 0px");
   useEffect(() => {
     const v = ref.current;
     if (!v || prefersReducedMotion()) return;

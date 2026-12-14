@@ -247,7 +247,7 @@ export default function Hero() {
         <div ref={layer} aria-hidden="true"
           className={`absolute inset-0 overflow-hidden bg-ink ${isStatic ? "z-0" : "invisible z-20 opacity-0"}`}>
           <div data-hero-video className="absolute inset-0 origin-[50%_45%] will-change-transform">
-            <AutoVideo {...HERO_VIDEO} className="h-full w-full object-cover object-[50%_30%]" />
+            <AutoVideo {...HERO_VIDEO} eager className="h-full w-full object-cover object-[50%_30%]" />
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-ink)_20%,transparent)_0%,transparent_30%,color-mix(in_oklab,var(--color-ink)_88%,transparent)_100%)]" />
           {isStatic && <div className="absolute inset-0 bg-[color-mix(in_oklab,var(--color-ink)_72%,transparent)]" />}

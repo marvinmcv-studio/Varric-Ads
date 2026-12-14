@@ -1,6 +1,8 @@
 /**
  * Video primitives. Everything is muted+inline, lazy (preload none) and only plays while on screen.
  *  <AutoVideo>  ambient/background loop.  <Reel> vertical reel with a "watch with sound" control.
+ * Videos start buffering (preload="auto") once they come within about a screen of the viewport, so the
+ * first frames are already there when they scroll in or get hovered, instead of loading from zero.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "../../lib/motion";
@@ -16,20 +18,32 @@ function useInView<T extends Element>(ref: React.RefObject<T | null>, margin = "
   return inView;
 }
 
-export function AutoVideo({ src, poster, className = "", style, label }: { src: string; poster?: string; className?: string; style?: CSSProperties; label?: string }) {
+/** Switch a lazy <video> to preload="auto" once it is near the viewport (or right away with `eager`). */
+export function useWarmVideo(ref: React.RefObject<HTMLVideoElement | null>, eager = false, margin = "100% 0px") {
+  useEffect(() => {
+    const v = ref.current; if (!v) return;
+    if (eager) { v.preload = "auto"; return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { v.preload = "auto"; io.disconnect(); } }, { rootMargin: margin });
+    io.observe(v); return () => io.disconnect();
+  }, [ref, eager, margin]);
+}
+
+export function AutoVideo({ src, poster, className = "", style, label, eager = false }: { src: string; poster?: string; className?: string; style?: CSSProperties; label?: string; eager?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const inView = useInView(ref);
+  useWarmVideo(ref, eager);
   useEffect(() => {
     const v = ref.current; if (!v) return;
     if (inView && !prefersReducedMotion()) v.play().catch(() => {}); else v.pause();
   }, [inView]);
-  return <video ref={ref} className={className} style={style} src={src} poster={poster} muted loop playsInline preload="none"
+  return <video ref={ref} className={className} style={style} src={src} poster={poster} muted loop playsInline preload={eager ? "auto" : "none"}
     aria-label={label} aria-hidden={label ? undefined : true} />;
 }
 
 export function Reel({ src, poster, title, className = "", rounded = "rounded-[1.75rem]" }: { src: string; poster: string; title: string; className?: string; rounded?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const inView = useInView(ref);
+  useWarmVideo(ref);
   const [sound, setSound] = useState(false);
   const wasInView = useRef(false);
   useEffect(() => {

@@ -53,7 +53,7 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
   }
   if (url.pathname === "/robots.txt") return robots(url.origin);
   if (url.pathname === "/sitemap.xml") return sitemap(url.origin);
-  if (url.pathname.startsWith("/media/") && (req.method === "GET" || req.method === "HEAD")) return serveMedia(req, env);
+  if (url.pathname.startsWith("/media/") && (req.method === "GET" || req.method === "HEAD")) return serveMedia(req, env, ctx);
 
   const res = await env.ASSETS.fetch(req);
   // Hashed build output never changes: cache it for a year.

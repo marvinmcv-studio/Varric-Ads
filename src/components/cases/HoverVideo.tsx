@@ -1,9 +1,10 @@
 /**
  * Still image with a silent clip on top. Fine pointers: the clip plays while `active` (hover/focus of the parent).
- * Touch / small screens: plays while ≥55% in view. Muted, inline, preload="none"; reduced motion = still only.
+ * Touch / small screens: plays while ≥55% in view. Muted, inline, buffers once near the viewport; reduced motion = still only.
  */
 import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../../lib/motion";
+import { useWarmVideo } from "../media/Video";
 
 const canHover = () => typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -14,6 +15,7 @@ export default function HoverVideo({ image, video, alt, active, className = "", 
   const [inView, setInView] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [hoverMode] = useState(canHover);
+  useWarmVideo(ref, false, "50% 0px");
 
   useEffect(() => {
     if (hoverMode) return;
