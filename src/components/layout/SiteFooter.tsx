@@ -94,7 +94,7 @@ export default function SiteFooter() {
         <div className="container-x">
           <div className="grid gap-12 md:grid-cols-12 md:gap-8">
             <div className="md:col-span-4">
-              <Link to="/" aria-label={`${brand.name} — inicio`} className="inline-flex">
+              <Link to="/" aria-label="Varric Ads Estrategia · Sistemas · Resultados — inicio" className="inline-flex">
                 <Wordmark tagline className="text-[1.6rem]" />
               </Link>
               <p className="mt-8 max-w-[30ch] text-[1.05rem] leading-relaxed text-bone/80">{agency.positioning}</p>
@@ -148,7 +148,10 @@ export default function SiteFooter() {
 
           <div className="mt-16 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-mute md:mt-24 md:flex-row md:items-center md:justify-between">
             <p>© {year} {brand.name}. {agency.tagline}.</p>
-            <p>Meta, Facebook, Instagram y TikTok son marcas de sus respectivos dueños.</p>
+            <p className="flex flex-col gap-2 md:flex-row md:gap-6">
+              <Link to="/privacidad" className="text-bone underline-offset-4 hover:text-gold hover:underline">Política de privacidad</Link>
+              <span>Meta, Facebook, Instagram y TikTok son marcas de sus respectivos dueños.</span>
+            </p>
           </div>
         </div>
 

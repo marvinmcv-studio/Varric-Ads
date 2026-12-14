@@ -4,6 +4,7 @@ import type { Qualification } from "./types";
 import type { ContactState } from "./storage";
 import QualificationGate from "./QualificationGate";
 import { IconArrow, IconLock } from "./ui";
+import { Link } from "../../router/Router";
 
 export const normalizeWhatsapp = (raw: string) => {
   const t = raw.trim();
@@ -116,7 +117,7 @@ export default function LeadForm({
           {!submitting && <IconArrow className="size-4" />}
         </button>
         <p id={`${id}-consent`} className="text-xs leading-relaxed text-mute">
-          Te contactamos solo por esto. Sin spam. Al enviar aceptás que Varric Ads te escriba por WhatsApp sobre tu resultado.
+          Te contactamos solo por esto. Sin spam. Al enviar aceptás que Varric Ads te escriba por WhatsApp sobre tu resultado. <Link to="/privacidad" className="underline underline-offset-2 hover:text-bone">Privacidad</Link>.
         </p>
       </div>
     </form>

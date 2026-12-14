@@ -9,6 +9,7 @@ export const routes: RouteMeta[] = [
   { path: "/akira", nav: "Akira IA", title: "Akira — Recepcionista con IA 24/7 — Varric Ads", description: "Akira responde cada mensaje en segundos, califica y agenda. Tus anuncios traen leads a las 11 de la noche: Akira los atiende." },
   { path: "/nosotros", nav: "Nosotros", title: "Nosotros — Varric Ads", description: "Estrategia, sistemas, resultados. El equipo detrás de Varric Ads." },
   { path: "/contacto", nav: "Contacto", title: "Contacto — Varric Ads", description: "Agendá tu auditoría gratuita de 30 minutos o escribinos." },
+  { path: "/privacidad", title: "Política de privacidad — Varric Ads", description: "Qué datos recopilamos, para qué los usamos y cómo pedir que los borremos." },
   { path: "/auditoria", title: "Calculadora gratis de la Regla 1‑3 — Varric Ads", description: "Descubrí en 30 segundos cuánto está perdiendo tu publicidad cada mes." },
 ];
 

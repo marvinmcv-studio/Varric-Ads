@@ -296,6 +296,22 @@ async function runModel(env: Env, messages: { role: string; content: string }[])
   throw new Error("ai_unexpected_output");
 }
 
+/** Durable per-IP hourly cap (in-memory limits reset per isolate). Fails open if D1 errors. */
+const AKIRA_HOURLY_MAX = 60;
+async function hourlyLimited(env: Env, req: Request, now: number): Promise<boolean> {
+  try {
+    const key = "akira:" + (await hashIp(req));
+    const since = new Date(now - 3600_000).toISOString();
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE ip_hash = ?1 AND created_at > ?2")
+      .bind(key, since).first<{ n: number }>();
+    if ((row?.n ?? 0) >= AKIRA_HOURLY_MAX) return true;
+    await env.DB.prepare("INSERT INTO rate_limits (ip_hash, created_at) VALUES (?1, ?2)").bind(key, new Date(now).toISOString()).run();
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function handleAkira(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   const ip = req.headers.get("cf-connecting-ip") ?? "local";
   const raw = await req.text();
@@ -309,6 +325,9 @@ export async function handleAkira(req: Request, env: Env, ctx: ExecutionContext)
   const now = Date.now();
   if (limited(`ip:${ip}`, RL_MAX_PER_IP, now) || limited(`s:${sessionId}`, RL_MAX_PER_SESSION, now)) {
     return json({ ok: false, error: "rate_limited" }, 429, { "retry-after": "60" });
+  }
+  if (await hourlyLimited(env, req, now)) {
+    return json({ ok: false, error: "rate_limited" }, 429, { "retry-after": "900" });
   }
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();

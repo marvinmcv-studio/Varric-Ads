@@ -50,7 +50,7 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
   // three converts the clear colour to the output space even when clearing the composer's linear target,
   // and OutputPass encodes again — so pass ink pre-decoded twice (≈ #0a0908 on screen once the dust haze adds up).
   renderer.setClearColor(new Color().setRGB(0.00016, 0.00014, 0.00012, LinearSRGBColorSpace), 1);
-  const dpr = Math.min(window.devicePixelRatio || 1, opts.lite ? 1.5 : 1.75);
+  const dpr = Math.min(window.devicePixelRatio || 1, opts.lite ? 1.25 : 1.5);
   renderer.setPixelRatio(dpr);
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");

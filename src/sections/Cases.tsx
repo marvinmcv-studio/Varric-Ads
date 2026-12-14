@@ -50,7 +50,7 @@ function MediaTile({ c, metric, media, className = "", mediaClass = "" }: {
 }) {
   return (
     <Link to={caseRoute(c.slug)} data-tile data-hover-group data-cursor="hover"
-      aria-label={`Caso ${c.client}: ${c.metrics[metric].value} ${c.metrics[metric].label}`}
+      aria-label={`${c.client} ${c.industry}: ${c.metrics[metric].value} ${c.metrics[metric].label}`}
       className={`group relative isolate block overflow-hidden rounded-[1.25rem] bg-ink-3 ${className}`}>
       <div data-media className="absolute inset-[-8%_0] -z-10">
         <HoverVideo src={media.src} poster={media.poster}
@@ -69,7 +69,7 @@ function LionsFeature() {
   const before = lions.table!.rows[0].cells, after = lions.table!.rows[1].cells;
   return (
     <Link to={caseRoute(lions.slug)} data-tile data-hover-group data-cursor="hover"
-      aria-label={`Caso LIONS: ${lions.headline.replace(/\*/g, "")}`}
+      aria-label={`${lions.client} ${lions.industry}: de 5 a 56 ventas por día`}
       className="group relative isolate grid overflow-hidden rounded-[1.25rem] bg-ink-2 md:col-span-12 md:min-h-[min(46rem,86vh)] md:grid-cols-[1.08fr_0.92fr]">
       {/* Ads Manager footage as a dim, slow backdrop texture */}
       <div data-media aria-hidden="true" className="absolute inset-[-8%_0] -z-10 opacity-30">

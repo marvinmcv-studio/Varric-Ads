@@ -7,7 +7,8 @@
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from "react";
 import { gsap, ScrollTrigger, getLenis, prefersReducedMotion, scrollToTarget, refreshReveals } from "../lib/motion";
-import { routes } from "./routes";
+import { metaFor } from "./meta";
+import { pageview } from "../lib/pixels";
 import { track } from "../lib/analytics";
 
 interface RouterState { path: string; navigate: (to: string) => void; transitioning: boolean }
@@ -17,11 +18,10 @@ export const useRouter = () => useContext(Ctx);
 const norm = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p) || "/";
 
 function applyMeta(path: string) {
-  const m = routes.find((r) => r.path === path) ?? (path.startsWith("/casos/") ? null : null);
-  if (m) {
-    document.title = m.title;
-    document.querySelector('meta[name="description"]')?.setAttribute("content", m.description);
-  }
+  const m = metaFor(path);
+  document.title = m.title;
+  document.querySelector('meta[name="description"]')?.setAttribute("content", m.description);
+  pageview();
 }
 
 export function RouterProvider({ children, curtain }: { children: (path: string) => ReactNode; curtain: RefCallbackLike }) {

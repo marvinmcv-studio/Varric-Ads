@@ -22,7 +22,7 @@
 
   --font-display: "Bebas Neue", "Oswald", ui-sans-serif, system-ui, sans-serif; /* their carousels: tall condensed caps */
   --font-serif: "Bebas Neue", ui-sans-serif, sans-serif; /* serif retired in v2 — alias kept so old classes do not break */
-  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Montserrat Variable", "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);

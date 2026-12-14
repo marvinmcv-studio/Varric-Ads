@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 const base = (process.argv[2] || "http://localhost:8787").replace(/\/$/, "");
 const live = process.argv.includes("--live");
 const ROUTES = ["/", "/servicios", "/metodo", "/casos", "/casos/lions", "/casos/diego-aviles", "/casos/cecilia-ortiz",
-  "/casos/dinat", "/casos/the-groove-temple", "/akira", "/nosotros", "/contacto", "/auditoria", "/no-existe"];
+  "/casos/dinat", "/casos/the-groove-temple", "/akira", "/nosotros", "/contacto", "/auditoria", "/privacidad", "/no-existe"];
 const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const IGNORE = /GPU stall|api\/akira.*502|Failed to load resource: the server responded with a status of 502/;
 
@@ -36,7 +36,7 @@ async function pages(browser) {
     for (const r of ROUTES) {
       const errs = [];
       const onErr = (e) => errs.push(e.message);
-      const onCon = (m) => { if (m.type() === "error" && !IGNORE.test(m.text())) errs.push(m.text()); };
+      const onCon = (m) => { if (m.type() === "error" && !IGNORE.test(m.text()) && !(r === "/no-existe" && /status of 404/.test(m.text()))) errs.push(m.text()); };
       page.on("pageerror", onErr); page.on("console", onCon);
       const res = await page.goto(base + r, { waitUntil: "load" });
       await page.waitForTimeout(1500);
@@ -50,7 +50,7 @@ async function pages(browser) {
       }));
       page.off("pageerror", onErr); page.off("console", onCon);
       const problems = [];
-      if (res.status() !== 200) problems.push(`status ${res.status()}`);
+      if (res.status() !== (r === "/no-existe" ? 404 : 200)) problems.push(`status ${res.status()}`);
       if (s.h1 !== 1) problems.push(`${s.h1} h1`);
       if (!s.title.includes("Varric")) problems.push(`title "${s.title}"`);
       if (s.overflow > 1) problems.push(`horizontal overflow ${s.overflow}px`);
@@ -143,10 +143,36 @@ async function api() {
   }
 }
 
+async function launch() {
+  console.log("\nLaunch hardening");
+  const home = await fetch(base + "/");
+  const h = (k) => home.headers.get(k) || "";
+  check(/default-src 'self'/.test(h("content-security-policy")) && /frame-ancestors 'none'/.test(h("content-security-policy")), "CSP header is set");
+  check(h("x-content-type-options") === "nosniff" && /strict-origin/.test(h("referrer-policy")) && h("x-frame-options") === "DENY", "security headers are set");
+  const html = await home.text();
+  check(/<link rel="canonical"/.test(html) && /application\/ld\+json/.test(html), "canonical + JSON-LD rendered at the edge");
+  check(!/fonts\.googleapis/.test(html), "no third-party font requests");
+  const cs = await (await fetch(base + "/casos/lions")).text();
+  check(/<title>LIONS/.test(cs) && /og:image" content="[^"]+lions/.test(cs), "case pages get their own title and share image", (cs.match(/<title>[^<]*/) || [""])[0]);
+  const nf = await fetch(base + "/no-existe");
+  check(nf.status === 404, "unknown paths return 404", `${nf.status}`);
+  const rb = await fetch(base + "/robots.txt");
+  check(rb.ok && /Sitemap:/.test(await rb.text()) && /text\/plain/.test(rb.headers.get("content-type") || ""), "robots.txt is served");
+  const sm = await (await fetch(base + "/sitemap.xml")).text();
+  check(/<urlset/.test(sm) && /\/casos\/lions/.test(sm), "sitemap.xml lists pages and cases");
+  const ad = await fetch(base + "/api/admin/leads");
+  check(ad.status === 401 || ad.status === 404, "admin API refuses requests without a token", `${ad.status}`);
+  const adw = await fetch(base + "/api/admin/leads", { headers: { authorization: "Bearer definitely-wrong" } });
+  check(adw.status === 401 || adw.status === 404 || adw.status === 429, "admin API refuses a wrong token", `${adw.status}`);
+  const asset = html.match(/\/assets\/[^"]+\.js/);
+  if (asset) check(/immutable/.test((await fetch(base + asset[0], { method: "HEAD" })).headers.get("cache-control") || ""), "hashed assets are cached immutably");
+}
+
 (async () => {
   console.log(`E2E against ${base}${live ? " (live)" : ""}`);
   const browser = await chromium.launch();
   try {
+    await launch();
     await api();
     await media(browser);
     await navigation(browser);

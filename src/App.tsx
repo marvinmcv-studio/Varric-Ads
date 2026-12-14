@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { initMotion } from "./lib/motion";
 import { RouterProvider } from "./router/Router";
 import VMark from "./components/brand/VMark";
@@ -9,15 +9,36 @@ import AkiraWidget from "./features/akira/AkiraWidget";
 import ExitIntent from "./features/lead-funnel/ExitIntent";
 import StickyCta from "./features/lead-funnel/StickyCta";
 import Home from "./pages/Home";
-import Servicios from "./pages/Servicios";
-import Metodo from "./pages/Metodo";
-import Casos from "./pages/Casos";
-import CasoDetalle from "./pages/CasoDetalle";
-import AkiraPage from "./pages/AkiraPage";
-import Nosotros from "./pages/Nosotros";
-import Contacto from "./pages/Contacto";
-import NotFound from "./pages/NotFound";
-import AuditPage from "./features/lead-funnel/AuditPage";
+const loadServicios = () => import("./pages/Servicios");
+const loadMetodo = () => import("./pages/Metodo");
+const loadCasos = () => import("./pages/Casos");
+const loadCasoDetalle = () => import("./pages/CasoDetalle");
+const loadAkiraPage = () => import("./pages/AkiraPage");
+const loadNosotros = () => import("./pages/Nosotros");
+const loadContacto = () => import("./pages/Contacto");
+const loadNotFound = () => import("./pages/NotFound");
+const loadAuditPage = () => import("./features/lead-funnel/AuditPage");
+const loadPrivacidad = () => import("./pages/Privacidad");
+const loadAdmin = () => import("./pages/Admin");
+const Servicios = lazy(loadServicios);
+const Metodo = lazy(loadMetodo);
+const Casos = lazy(loadCasos);
+const CasoDetalle = lazy(loadCasoDetalle);
+const AkiraPage = lazy(loadAkiraPage);
+const Nosotros = lazy(loadNosotros);
+const Contacto = lazy(loadContacto);
+const NotFound = lazy(loadNotFound);
+const AuditPage = lazy(loadAuditPage);
+const Privacidad = lazy(loadPrivacidad);
+const Admin = lazy(loadAdmin);
+
+/** Warm the page chunks once the first page is idle so client-side navigation never waits on the network. */
+function prefetchPages() {
+  const all = [loadServicios, loadMetodo, loadCasos, loadCasoDetalle, loadAkiraPage, loadNosotros, loadContacto, loadNotFound, loadPrivacidad];
+  const run = () => all.forEach((f) => { f().catch(() => {}); });
+  const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(run, { timeout: 4000 }) : setTimeout(run, 2500));
+  if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });
+}
 
 function page(path: string): { node: ReactNode; chrome: boolean } {
   if (path === "/") return { node: <Home />, chrome: true };
@@ -28,6 +49,8 @@ function page(path: string): { node: ReactNode; chrome: boolean } {
   if (path === "/akira") return { node: <AkiraPage />, chrome: true };
   if (path === "/nosotros") return { node: <Nosotros />, chrome: true };
   if (path === "/contacto") return { node: <Contacto />, chrome: true };
+  if (path === "/privacidad") return { node: <Privacidad />, chrome: true };
+  if (path === "/admin") return { node: <Admin />, chrome: false };
   if (path === "/auditoria") return { node: <AuditPage />, chrome: false }; // ad landing: no nav leaks
   return { node: <NotFound />, chrome: true };
 }
@@ -44,7 +67,7 @@ function Curtain({ curtainRef }: { curtainRef: React.RefObject<HTMLDivElement | 
 
 export default function App() {
   const curtain = useRef<HTMLDivElement>(null);
-  useEffect(() => { initMotion(); }, []);
+  useEffect(() => { initMotion(); prefetchPages(); }, []);
   return (
     <>
       <Curtain curtainRef={curtain} />
@@ -55,11 +78,11 @@ export default function App() {
           return (
             <>
               {chrome && <SiteNav />}
-              <main id="main" key={path}>{node}</main>
+              <main id="main" key={path}><Suspense fallback={<div className="min-h-[100svh] bg-ink" />}>{node}</Suspense></main>
               {chrome && <SiteFooter />}
               {chrome && <StickyCta />}
               {chrome && <ExitIntent />}
-              <AkiraWidget />
+              {path !== "/admin" && <AkiraWidget />}
             </>
           );
         }}

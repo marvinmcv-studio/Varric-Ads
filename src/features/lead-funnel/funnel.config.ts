@@ -15,6 +15,12 @@ export const brand = {
   framework: "Regla 1‑3",                // from their reel: "por cada dólar que invertís, tenés que recuperar 3"
 } as const;
 
+/** Cloudflare Web Analytics (cookieless) — public site token. Empty → disabled. */
+export const CF_ANALYTICS_TOKEN = "0b3f92b08bfd4fb0ac752822f50836a1";
+/** TODO(owner): Meta Pixel ID (Events Manager → Data sources). Empty → no pixel loads. */
+export const META_PIXEL_ID = "";
+/** TODO(owner): TikTok Pixel ID (TikTok Ads Manager → Events). Empty → no pixel loads. */
+export const TIKTOK_PIXEL_ID = "";
 /** TODO(owner): set your Calendly/Cal.com link. Empty → the qualified bridge falls back to Instagram DM. */
 export const BOOKING_URL = "";
 /** TODO(owner): WhatsApp number in international format without + (e.g. "59170000000"). Empty → hidden. */

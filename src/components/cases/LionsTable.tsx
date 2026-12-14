@@ -41,12 +41,12 @@ export default function LionsTable({ c }: { c: CaseStudy }) {
     const build = (scope: string) => {
       const rows = gsap.utils.toArray<HTMLElement>(`${scope} [data-lt-row]`);
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-      tl.fromTo(rows, { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 0.2 }, { clipPath: "inset(0% 0% 0% 0%)", autoAlpha: 1, duration: 1.1, stagger: 0.45 })
+      tl.fromTo(rows, { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 0 }, { clipPath: "inset(0% 0% 0% 0%)", autoAlpha: 1, duration: 1.1, stagger: 0.45 })
         .fromTo(`${scope} [data-lt-strike]`, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, "+=0.1")
         .fromTo(`${scope} [data-lt-hl]`, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.inOut" }, "-=0.2")
         .fromTo(`${scope} [data-lt-wintext]`, { color: "#f4efe4" }, { color: "#0a0908", duration: 0.3 }, "-=0.5")
         .fromTo(`${scope} [data-lt-drop]`, { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: 0.8 }, "-=0.2");
-      gsap.set(rows, { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 0.2 });
+      gsap.set(rows, { clipPath: "inset(0% 100% 0% 0%)", autoAlpha: 0 });
       gsap.set(`${scope} [data-lt-strike], ${scope} [data-lt-hl]`, { scaleX: 0 });
       gsap.set(`${scope} [data-lt-wintext]`, { color: "#f4efe4" });
       gsap.set(`${scope} [data-lt-drop]`, { autoAlpha: 0 });

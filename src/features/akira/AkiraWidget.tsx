@@ -5,7 +5,7 @@ import { BOOKING_URL, WHATSAPP_NUMBER, brand, cta } from "../lead-funnel/funnel.
 import { EVT, emit, on } from "../../lib/events";
 import { track } from "../../lib/analytics";
 import { getLenis } from "../../lib/motion";
-import { useRouter } from "../../router/Router";
+import { Link, useRouter } from "../../router/Router";
 import { AkiraNavContext } from "./MarkdownLite";
 import { KEYS as FUNNEL_KEYS, isLeadCaptured, markLeadCaptured } from "../lead-funnel/storage";
 import AkiraOrb from "./AkiraOrb";
@@ -503,7 +503,7 @@ export default function AkiraWidget() {
             </div>
             <div className="mt-1 flex min-h-11 items-center gap-2 px-2">
               <p className={`flex-1 text-[0.7rem] leading-snug text-mute ${hasUserMsg ? "text-left" : "text-center"}`}>
-                Akira es una IA y puede equivocarse. Tus datos solo los ve el equipo de Varric.
+                Akira es una IA y puede equivocarse. Tus datos solo los ve el equipo de Varric. <Link to="/privacidad" className="underline underline-offset-2 hover:text-bone">Privacidad</Link>
               </p>
               {hasUserMsg && (
                 <button type="button" onClick={reset} className="akira-iconbtn shrink-0" aria-label="Empezar una conversación nueva" title="Nueva conversación">

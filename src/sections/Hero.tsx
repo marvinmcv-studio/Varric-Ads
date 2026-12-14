@@ -134,6 +134,10 @@ export default function Hero() {
     const isMobile = () => window.matchMedia(MOBILE_MQ).matches;
 
     (async () => {
+      // Boot WebGL after the page has loaded and the main thread is idle: keeps it off the LCP/TBT critical path.
+      if (document.readyState !== "complete") await new Promise<void>((r) => window.addEventListener("load", () => r(), { once: true }));
+      await new Promise<void>((r) => ("requestIdleCallback" in window ? window.requestIdleCallback(() => r(), { timeout: 1200 }) : setTimeout(r, 200)));
+      if (disposed) return;
       let mod: typeof import("../three/ParticleMorph");
       try {
         mod = await import("../three/ParticleMorph");

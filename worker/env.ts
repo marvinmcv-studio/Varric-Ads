@@ -3,6 +3,7 @@ export interface Env {
   AI: Ai;
   DB: D1Database;
   LEAD_WEBHOOK_URL?: string; // optional: forward every lead (Zapier/Make/n8n/Slack)
+  ADMIN_TOKEN?: string;      // secret: unlocks /admin (leads dashboard). Unset → admin disabled.
 }
 
 export const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
