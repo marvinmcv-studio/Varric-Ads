@@ -11,11 +11,16 @@ export const brand = {
   instagramDM: "https://ig.me/m/varric.ads",
   facebook: "https://www.facebook.com/p/Varric-Ads-61589122692701/",
   countries: ["Bolivia", "Paraguay"],
-  since: 2021,
   generatedForClients: "US$600K+",       // from IG bio
   framework: "Regla 1‑3",                // from their reel: "por cada dólar que invertís, tenés que recuperar 3"
 } as const;
 
+/** Cloudflare Web Analytics (cookieless) — public site token. Empty → disabled. */
+export const CF_ANALYTICS_TOKEN = "0b3f92b08bfd4fb0ac752822f50836a1";
+/** TODO(owner): Meta Pixel ID (Events Manager → Data sources). Empty → no pixel loads. */
+export const META_PIXEL_ID = "";
+/** TODO(owner): TikTok Pixel ID (TikTok Ads Manager → Events). Empty → no pixel loads. */
+export const TIKTOK_PIXEL_ID = "";
 /** TODO(owner): set your Calendly/Cal.com link. Empty → the qualified bridge falls back to Instagram DM. */
 export const BOOKING_URL = "";
 /** TODO(owner): WhatsApp number in international format without + (e.g. "59170000000"). Empty → hidden. */
@@ -143,5 +148,8 @@ export function isQualified(q?: Qualification | null): boolean {
   return !!q && qualifiedBudgets.includes(q.budget) && qualifiedAuthority.includes(q.authority) && qualifiedUrgency.includes(q.urgency);
 }
 
-export const fmtUSD = (n: number) =>
-  new Intl.NumberFormat("es-BO", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(Math.round(n));
+/** "US$1.000" — dot thousands separator (es-BO/PY convention), no decimals. */
+export const fmtUSD = (n: number) => {
+  const v = Math.round(Number.isFinite(n) ? n : 0);
+  return (v < 0 ? "-" : "") + "US$" + Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+};

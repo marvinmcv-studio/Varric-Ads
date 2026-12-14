@@ -1,0 +1,192 @@
+/* Akira — widget + showcase styles. Tokens only (var(--color-*)); no raw hex. */
+@layer components {
+
+/* ── Launcher ─────────────────────────────────────────── */
+.akira-launcher {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  min-height: 50px; padding: 0.3rem 1rem 0.3rem 0.3rem;
+  border-radius: 999px;
+  background: var(--color-ink-2);
+  border: 1px solid var(--color-line);
+  color: var(--color-bone);
+  box-shadow: 0 14px 32px -14px black;
+  transition: transform .5s var(--ease-out-expo), opacity .35s, border-color .3s;
+  will-change: transform;
+}
+.akira-launcher:hover { transform: translateY(-2px); border-color: var(--color-gold); }
+.akira-launcher[data-hidden="true"] { transform: translateY(12px) scale(.92); opacity: 0; pointer-events: none; }
+.akira-launcher .akira-orb-wrap { position: relative; width: 40px; height: 40px; flex: none; }
+@media (max-width: 639.98px) {
+  /* Orb-only on phones: stays clear of trust items and footer links; the bubble carries the label. */
+  .akira-launcher { width: 52px; height: 52px; min-height: 52px; padding: 5px; gap: 0; justify-content: center; }
+  .akira-launcher-label { display: none !important; }
+  .akira-bubble { bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 62px); }
+}
+.akira-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--color-win); }
+
+/* ── Proactive bubble ─────────────────────────────────── */
+.akira-bubble {
+  position: fixed; z-index: 70;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 64px);
+  width: min(300px, calc(100vw - 2rem));
+  border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
+  background: var(--color-ink-3);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 20px 44px -20px black;
+  animation: akira-bubble-in .7s var(--ease-out-expo) both;
+}
+@keyframes akira-bubble-in { from { opacity: 0; transform: translateY(14px) scale(.96); transform-origin: bottom right } }
+
+/* ── Panel ────────────────────────────────────────────── */
+.akira-panel {
+  position: fixed; z-index: 80;
+  display: flex; flex-direction: column;
+  color: var(--color-bone);
+  background: var(--color-ink-2);
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+@media (min-width: 640px) {
+  .akira-panel {
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.25rem);
+    width: 400px; height: min(640px, calc(100dvh - 6.5rem));
+    border-radius: 1.25rem;
+    box-shadow: 0 36px 80px -30px black;
+    transform-origin: calc(100% - 28px) 100%;
+    clip-path: circle(0% at calc(100% - 28px) 100%);
+    transform: translateY(16px) scale(.96);
+    opacity: 0;
+    transition: clip-path .7s var(--ease-out-expo), transform .8s cubic-bezier(.2, 1.35, .35, 1), opacity .3s, visibility 0s linear .7s;
+    visibility: hidden;
+  }
+  .akira-panel[data-open="true"] {
+    clip-path: circle(150% at calc(100% - 28px) 100%);
+    transform: none; opacity: 1; visibility: visible;
+    transition: clip-path .8s var(--ease-out-expo), transform .8s cubic-bezier(.2, 1.35, .35, 1), opacity .25s, visibility 0s;
+  }
+}
+@media (max-width: 639.98px) {
+  .akira-panel {
+    inset: 0; height: 100dvh; border-radius: 0; border: 0;
+    padding-top: env(safe-area-inset-top);
+    transform: translateY(100%);
+    transition: transform .6s var(--ease-out-expo), visibility 0s linear .6s;
+    visibility: hidden;
+    background: var(--color-ink-2);
+  }
+  .akira-panel[data-open="true"] { transform: translateY(var(--drag, 0px)); visibility: visible; transition: transform .6s var(--ease-out-expo), visibility 0s; }
+  .akira-panel[data-dragging="true"] { transition: none; }
+}
+.akira-grabber { width: 40px; height: 4px; border-radius: 99px; background: var(--color-line); margin: 0.55rem auto 0; }
+
+.akira-log { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; overscroll-behavior: contain; }
+.akira-msg-in { animation: akira-msg-in .5s var(--ease-out-expo) both; }
+@keyframes akira-msg-in { from { opacity: 0; transform: translateY(8px) } }
+
+.akira-bot { background: var(--color-ink-3); border: 1px solid var(--color-line); border-radius: 0.35rem 1.15rem 1.15rem 1.15rem; }
+.akira-user {
+  background: color-mix(in oklab, var(--color-gold) 18%, var(--color-ink-3));
+  border: 1px solid color-mix(in oklab, var(--color-gold) 35%, transparent);
+  border-radius: 1.15rem 0.35rem 1.15rem 1.15rem;
+}
+.akira-md a { color: var(--color-gold-hi); text-decoration: underline; text-underline-offset: 3px; }
+.akira-md strong { color: var(--color-bone); font-weight: 700; }
+
+.akira-typing span { width: 6px; height: 6px; border-radius: 99px; background: var(--color-mute); display: inline-block; animation: akira-blink 1.2s infinite ease-in-out; }
+.akira-typing span:nth-child(2) { animation-delay: .15s } .akira-typing span:nth-child(3) { animation-delay: .3s }
+@keyframes akira-blink { 0%, 60%, 100% { opacity: .25; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-3px) } }
+
+.akira-caret::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -0.15em; background: var(--color-gold); animation: akira-caret 1s steps(2) infinite; }
+@keyframes akira-caret { 50% { opacity: 0 } }
+
+.akira-chip {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0.5rem 0.95rem; border-radius: 999px;
+  border: 1px solid var(--color-line); background: color-mix(in oklab, var(--color-bone) 3%, transparent);
+  font-size: 0.85rem; color: var(--color-bone); transition: border-color .2s, color .2s, background-color .2s;
+}
+.akira-chip:hover { border-color: var(--color-gold); color: var(--color-gold-hi); }
+
+.akira-iconbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--color-mute); transition: color .2s, background-color .2s; }
+.akira-iconbtn:hover { color: var(--color-bone); background: color-mix(in oklab, var(--color-bone) 6%, transparent); }
+.akira-iconbtn[aria-pressed="true"] { color: var(--color-gold-hi); background: color-mix(in oklab, var(--color-gold) 14%, transparent); }
+
+.akira-input {
+  width: 100%; resize: none; background: transparent; color: var(--color-bone); font-size: 1rem; line-height: 1.45;
+  max-height: 8.5rem; padding: 0.7rem 0.2rem;
+}
+.akira-input:focus { outline: none; }
+.akira-input::placeholder { color: var(--color-mute); }
+.akira-composer { border: 1px solid var(--color-line); border-radius: 1.4rem; background: var(--color-ink); transition: border-color .2s, box-shadow .2s; }
+.akira-composer:focus-within { border-color: var(--color-gold); }
+.akira-send { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--color-gold); color: var(--color-ink); transition: transform .3s var(--ease-out-expo), opacity .2s; }
+.akira-send:disabled { opacity: .35; }
+.akira-send:not(:disabled):hover { transform: scale(1.06); }
+.akira-mic[data-on="true"] { color: var(--color-ink); background: var(--color-loss); }
+
+/* ── Showcase (home section) + /akira page ──────────── */
+.akira-stage { position: relative; aspect-ratio: 1; width: 100%; max-width: 620px; margin-inline: auto; }
+.akira-orb-fallback {
+  position: absolute; inset: 18%; border-radius: 999px;
+  background:
+    radial-gradient(60% 55% at 32% 28%, color-mix(in oklab, var(--color-gold-hi) 75%, transparent), transparent 60%),
+    radial-gradient(70% 70% at 70% 75%, color-mix(in oklab, var(--color-gold-lo) 80%, transparent), transparent 70%),
+    radial-gradient(closest-side, var(--color-ink-3), var(--color-ink));
+}
+.akira-phone { background: var(--color-ink-2); border: 1px solid var(--color-line); border-radius: 1.75rem; }
+.akira-demo-lead { background: var(--color-ink); border: 1px solid var(--color-line); border-radius: 1.1rem 1.1rem 1.1rem 0.35rem; }
+.akira-demo-bot {
+  background: color-mix(in oklab, var(--color-gold) 12%, var(--color-ink-3));
+  border: 1px solid color-mix(in oklab, var(--color-gold) 28%, transparent);
+  border-radius: 1.1rem 1.1rem 0.35rem 1.1rem;
+}
+
+/* ── /akira signature: pinned phone conversation ─────── */
+.akira-scene-stage { display: grid; gap: 2.5rem; padding-block: 7rem 5rem; }
+@media (min-width: 1024px) {
+  .akira-scene-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); align-items: center; column-gap: 4rem; }
+}
+.akira-beats { display: grid; gap: 2.25rem; }
+.is-scrub .akira-beats { gap: 0; }
+.is-scrub .akira-beat { grid-area: 1 / 1; }
+.akira-segs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; max-width: 30rem; }
+.akira-segs li { color: var(--color-dim); transition: color .4s; }
+.akira-segs li[data-state="current"] { color: var(--color-bone); }
+.akira-segs li[data-state="done"] { color: var(--color-mute); }
+.akira-seg-bar { display: block; height: 3px; border-radius: 2px; background: var(--color-line); position: relative; overflow: hidden; }
+.akira-seg-bar::after { content: ""; position: absolute; inset: 0; background: var(--color-gold); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease-out-expo); }
+.akira-segs li[data-state="done"] .akira-seg-bar::after, .akira-segs li[data-state="current"] .akira-seg-bar::after { transform: scaleX(1); }
+
+.akira-device {
+  position: relative; margin-inline: auto; width: min(360px, 100%);
+  border-radius: 2.75rem; padding: 9px; background: var(--color-ink-3);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 50px 80px -40px black, 0 1px 0 0 color-mix(in oklab, var(--color-bone) 8%, transparent) inset;
+  transform-style: preserve-3d;
+}
+.akira-device-screen { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 2.2rem; background: var(--color-ink); }
+.akira-device-screen::before { content: ""; position: absolute; z-index: 2; top: 8px; left: 50%; width: 84px; height: 20px; transform: translateX(-50%); border-radius: 999px; background: black; }
+.akira-device-log { display: flex; flex-direction: column; justify-content: flex-end; padding: 0.5rem 0.8rem 1rem; }
+.akira-device-log > li { flex-shrink: 0; }
+.is-scrub .akira-device { height: min(660px, calc(100svh - 9rem)); }
+.is-scrub .akira-device-screen { height: 100%; }
+.is-scrub .akira-device-log { flex: 1; min-height: 0; overflow: hidden; }
+.is-scrub .akira-scene-stage { height: 100svh; padding-block: 5.5rem 2rem; }
+
+@media (max-width: 1023.98px) {
+  .is-scrub .akira-scene-stage { grid-template-rows: auto minmax(0, 1fr); gap: 1.25rem; padding-block: 5rem 1rem; }
+  .is-scrub .akira-scene-phone { display: flex; flex-direction: column; min-height: 0; }
+  .is-scrub .akira-scene-phone > p { display: none; }
+  .is-scrub .akira-device { height: 100%; width: min(340px, 100%); }
+  .is-scrub .akira-beat p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akira-panel { transition: opacity .01ms !important; }
+}
+}

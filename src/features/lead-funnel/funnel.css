@@ -1,0 +1,197 @@
+/* Lead funnel styles (v2) — tokens only (var(--color-*)), no raw hex. Imported by InteractiveLeadMagnet. */
+/* Layered so Tailwind utilities on the same elements (max-sm:hidden, mt-*, …) win. */
+@layer components {
+
+/* ── The calculator card: a solid instrument panel. No glass, no glow, no animated border (v2). ── */
+.vf-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.25rem;
+  background: var(--color-ink-2);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 30px 60px -36px color-mix(in oklab, black 85%, transparent);
+}
+/* ── Step indicator: 4 segments + named steps ── */
+.vf-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.vf-seg { height: 3px; border-radius: 2px; background: var(--color-line); position: relative; overflow: hidden; }
+.vf-seg::after { content: ""; position: absolute; inset: 0; background: var(--color-gold); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease-out-expo); }
+.vf-seg[data-state="done"]::after, .vf-seg[data-state="current"]::after { transform: scaleX(1); }
+.vf-seg[data-state="done"]::after { background: var(--color-gold-lo); }
+.vf-step-name { font-size: 0.75rem; font-weight: 600; color: var(--color-dim); line-height: 1.25; }
+.vf-step-name[data-state="current"] { color: var(--color-bone); }
+.vf-step-name[data-state="done"] { color: var(--color-mute); }
+
+/* Big numerals inside the calculator: Bebas, like their result slides. */
+.vf-stat { font-family: var(--font-display); font-weight: 400; line-height: 0.85; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.vf-label { font-size: 0.8rem; font-weight: 600; color: var(--color-mute); }
+
+/* ── Range slider ── */
+.vf-range {
+  --fill: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.vf-range:focus { outline: none; }
+.vf-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-gold) var(--fill), var(--color-line) var(--fill));
+}
+.vf-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--color-line); }
+.vf-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--color-gold); }
+.vf-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  border: 3px solid var(--color-ink-2);
+  box-shadow: 0 0 0 1px var(--color-gold), 0 4px 10px -2px color-mix(in oklab, black 70%, transparent);
+  transition: transform .25s var(--ease-out-expo), box-shadow .25s;
+}
+.vf-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--color-ink-2);
+  border-radius: 50%;
+  background: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
+}
+.vf-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.vf-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 5px var(--color-gold-hi); }
+.vf-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 5px var(--color-gold-hi); }
+
+/* Numeric field paired with a slider */
+.vf-num {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  text-align: right;
+  padding: 0.35rem 0.1rem;
+  min-height: 44px;
+  transition: border-color .2s;
+  caret-color: var(--color-gold-hi);
+  -moz-appearance: textfield;
+}
+.vf-num::-webkit-outer-spin-button, .vf-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.vf-num:focus { outline: none; border-bottom-color: var(--color-gold); }
+
+/* ── Chips / segmented radios ── */
+.vf-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in oklab, var(--color-bone) 2%, transparent);
+  color: var(--color-mute);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color .2s, color .2s, background-color .2s;
+  cursor: pointer;
+  user-select: none;
+}
+.vf-chip:hover { border-color: var(--color-gold-lo); color: var(--color-bone); }
+.vf-chip[aria-pressed="true"], .vf-chip[aria-checked="true"],
+input:checked + .vf-chip {
+  border-color: var(--color-gold);
+  color: var(--color-gold-hi);
+  background: color-mix(in oklab, var(--color-gold) 10%, transparent);
+}
+input:focus-visible + .vf-chip { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+
+.vf-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.7rem 0.95rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-ink);
+  color: var(--color-mute);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color .2s, color .2s, background-color .2s;
+}
+.vf-option::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-dim);
+  transition: border-color .2s, box-shadow .2s;
+}
+.vf-option:hover { border-color: var(--color-gold-lo); color: var(--color-bone); }
+input:checked + .vf-option { border-color: var(--color-gold); color: var(--color-bone); background: color-mix(in oklab, var(--color-gold) 7%, var(--color-ink)); }
+input:checked + .vf-option::before { border-color: var(--color-gold-hi); box-shadow: inset 0 0 0 3.5px var(--color-ink), inset 0 0 0 9px var(--color-gold-hi); }
+input:focus-visible + .vf-option { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+
+/* Yes/No toggle buttons */
+.vf-yn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  color: var(--color-mute);
+  font-weight: 700;
+  font-size: 0.875rem;
+  transition: border-color .2s, color .2s, background-color .2s, transform .3s var(--ease-out-expo);
+}
+.vf-yn:hover { color: var(--color-bone); border-color: var(--color-dim); }
+.vf-yn:active { transform: scale(0.96); }
+.vf-yn[data-kind="yes"][aria-pressed="true"] { border-color: var(--color-loss); color: var(--color-bone); background: color-mix(in oklab, var(--color-loss) 22%, transparent); }
+.vf-yn[data-kind="no"][aria-pressed="true"] { border-color: var(--color-win); color: var(--color-bone); background: color-mix(in oklab, var(--color-win) 20%, transparent); }
+
+.vf-field-error { border-color: var(--color-loss) !important; }
+
+/* Gauges / meters */
+.vf-track { position: relative; height: 10px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
+.vf-bar { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transform-origin: left center; }
+.vf-target-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--color-bone); border-radius: 2px; }
+
+/* Tabular numerals everywhere numbers move */
+.vf-tabular { font-variant-numeric: tabular-nums; }
+
+/* Bottom sheet / pill entrance for StickyCta */
+.vf-sticky { transition: transform .6s var(--ease-out-expo), opacity .4s; }
+.vf-sticky[data-show="false"] { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
+/* Dialog backdrop */
+.vf-backdrop { background: color-mix(in oklab, var(--color-ink) 86%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-seg::after { transition: none; }
+}
+
+/* ── Proof strip on /auditoria (cream) ── */
+.vf-proof-media { position: relative; overflow: hidden; border-radius: 0.9rem; background: var(--color-cream-2); }
+.vf-proof-media img, .vf-proof-media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ── Print: only the self-serve guide ── */
+@media print {
+  body * { visibility: hidden !important; }
+  .vf-print, .vf-print * { visibility: visible !important; color: black !important; background: transparent !important; box-shadow: none !important; }
+  .vf-print { position: absolute; inset: 0 auto auto 0; width: 100%; padding: 24px; }
+  .vf-print .vf-no-print { display: none !important; }
+  .vf-print li { border-color: gray !important; break-inside: avoid; }
+}
+
+}

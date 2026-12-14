@@ -1,0 +1,63 @@
+/* Case pages — layout modes that Tailwind utilities can't express cleanly (JS-toggled horizontal gallery). */
+
+/* ── /casos gallery ─────────────────────────────────────────────
+   Default (mobile, reduced motion, no JS): vertical stack of full-width cards.
+   .is-h (set by CaseGallery on ≥1024px with motion): one pinned viewport, horizontal track. */
+.cg-track { display: flex; flex-direction: column; gap: clamp(3.5rem, 10vw, 5rem); }
+.cg-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+.cg-media { position: relative; overflow: hidden; border-radius: 2px; aspect-ratio: 4 / 5; }
+.cg-panel--wide .cg-media { aspect-ratio: 4 / 3; }
+.cg-panel--slide .cg-media { aspect-ratio: 1086 / 1432; }
+
+.cg.is-h { padding: 0; }
+.cg.is-h .cg-viewport { height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.cg.is-h .cg-track {
+  --h: min(70vh, 46rem);
+  flex-direction: row; align-items: stretch; gap: clamp(4rem, 7vw, 8rem);
+  height: var(--h); width: max-content; padding-inline: clamp(1.25rem, 5vw, 4rem) 12vw; will-change: transform;
+}
+.cg.is-h .cg-intro { width: min(38rem, 40vw); flex: none; display: flex; flex-direction: column; justify-content: flex-end; }
+.cg.is-h .cg-panel { flex: none; height: 100%; }
+.cg.is-h .cg-panel--wide { width: calc((var(--h) - 13.5rem) * 16 / 9); }
+.cg.is-h .cg-panel--wide .cg-media { aspect-ratio: auto; flex: 1 1 auto; min-height: 0; }
+.cg.is-h .cg-panel--tall { flex-direction: row; gap: clamp(1.75rem, 2.5vw, 2.75rem); }
+.cg.is-h .cg-panel--tall .cg-media { aspect-ratio: auto; height: 100%; width: calc(var(--h) * 0.8); flex: none; }
+.cg.is-h .cg-panel--slide .cg-media { width: calc(var(--h) * 0.758); }
+.cg.is-h .cg-panel--tall .cg-cap { width: clamp(17rem, 24vw, 24rem); justify-content: flex-end; }
+.cg.is-h .cg-progress { display: block; }
+.cg-progress { display: none; }
+
+/* Panel hover language: image breathes, rule extends, arrow travels. */
+.cg-panel .cg-zoom { transition: transform 1.2s var(--ease-out-expo); }
+.cg-panel:hover .cg-zoom, .cg-panel:focus-visible .cg-zoom { transform: scale(1.035); }
+.cg-panel .rule { transition: width .7s var(--ease-out-expo); }
+.cg-panel:hover .rule, .cg-panel:focus-visible .rule { width: 6rem; }
+.cg-panel .cg-go svg { transition: transform .6s var(--ease-out-expo); }
+.cg-panel:hover .cg-go svg, .cg-panel:focus-visible .cg-go svg { transform: translateX(6px); }
+.cg-panel:focus-visible { outline-offset: 10px; }
+
+/* ── Editorial index list: cursor-following preview (fine pointers only) ── */
+.ci-preview { position: fixed; left: 0; top: 0; z-index: 40; pointer-events: none; width: 17rem; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; opacity: 0; visibility: hidden; box-shadow: 0 30px 60px -30px #000c; }
+.ci-row .ci-name { transition: transform .7s var(--ease-out-expo), color .3s; }
+.ci-row:hover .ci-name, .ci-row:focus-visible .ci-name { transform: translateX(0.6rem); color: var(--color-gold-hi); }
+
+/* ── Detail: LIONS Ads Manager table ── */
+.lt-table { width: 100%; border-collapse: collapse; }
+.lt-table th, .lt-table td { padding: 1.1rem 1rem; text-align: right; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+.lt-table th:first-child, .lt-table td:first-child { text-align: left; }
+.lt-table thead th { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600; color: var(--color-mute); vertical-align: bottom; white-space: normal; }
+.lt-table tbody th { font-family: var(--font-sans); font-weight: 700; font-size: 0.95rem; color: var(--color-bone); }
+.lt-table td { font-size: clamp(0.95rem, 1.3vw, 1.2rem); color: var(--color-bone); }
+.lt-cell { position: relative; display: inline-block; padding: 0.15rem 0.45rem; }
+.lt-strike { position: absolute; left: 0; right: 0; top: 52%; height: 2px; background: var(--color-loss); transform-origin: left; }
+.lt-hl { position: absolute; inset: 0; background: var(--color-gold); transform-origin: left; border-radius: 2px; }
+.lt-win { position: relative; color: var(--color-ink); font-weight: 600; }
+
+/* ── Cecilia carousel strip ── */
+.cs-strip { scrollbar-width: thin; scrollbar-color: var(--color-gold-lo) transparent; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.cs-strip > * { scroll-snap-align: start; }
+
+/* Transposed (mobile) table: tighter so both periods fit at 390px. */
+.lt-narrow th, .lt-narrow td { padding: 0.85rem 0.55rem; font-size: 0.8rem; }
+.lt-narrow tbody th { font-size: 0.78rem; white-space: normal; min-width: 6.5rem; }
+.lt-narrow .lt-cell { padding: 0.1rem 0.3rem; }
