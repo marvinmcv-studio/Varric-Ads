@@ -1,13 +1,16 @@
 /**
- * Hero v2 — the signature moment. One pinned, scroll-scrubbed story:
- *   1. "$1" in gold particles (invertís 1) → 2. "×3" (tenés que recuperar 3)
+ * Hero v3 — the signature moment. The Regla 1‑3 is set as ONE sentence that runs across the screen and
+ * through the glitter: "POR CADA DÓLAR QUE INVERTÍS, [$1] TENÉS QUE RECUPERAR TRES." The particles fill a
+ * slot in the layout, so type and glyph are one composition. One pinned, scroll-scrubbed story:
+ *   1. "$1" in gold particles → 2. "×3"; as it morphs, the value flows across the sentence: the left phrase
+ *      empties to an outline while the right phrase fills in
  *   3. the field converges into the Varric V monogram (centre stage, bloom up)
  *   4. the V fills with real footage, then opens as a mask (clip-path polygon zooming through the V's solid
  *      body) until the footage is full-bleed, with a gold edge riding the mask and particles bursting past
  *   5. the manifesto line rises over the footage and the page takes over.
  * Reduced motion / no WebGL: a static composition with the footage visible behind the headline.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "../lib/motion";
 import { track } from "../lib/analytics";
 import { agency } from "../content/cases";
@@ -39,6 +42,26 @@ function vMaskPoints(w: number, h: number, t: number) {
   return V_FILL.map(([x, y]) => [w / 2 + (x - V_CENTER.x) * s, ay + (y - A.y) * s] as const);
 }
 
+/**
+ * One half of the equation, drawn twice: a hairline outline underneath and a solid fill on top whose clip-path
+ * the scroll story wipes. Desktop sets three short lines hugging the glyph; mobile two lines, centred.
+ */
+function Phrase({ side, desk, mob, filled }: { side: "a" | "b"; desk: ReactNode[]; mob: ReactNode[]; filled: boolean }) {
+  const lines = () => (
+    <>
+      {desk.map((l, i) => <span key={`d${i}`} className="-mt-[0.16em] hidden overflow-hidden pb-[0.05em] pt-[0.16em] md:block"><span data-eq-line className="block">{l}</span></span>)}
+      {mob.map((l, i) => <span key={`m${i}`} className="-mt-[0.16em] block overflow-hidden pb-[0.05em] pt-[0.16em] md:hidden"><span data-eq-line className="block">{l}</span></span>)}
+    </>
+  );
+  return (
+    <div data-eq={side} className={`relative text-center ${side === "a" ? "md:text-right" : "md:text-left"}`}>
+      <div className="eq-outline">{lines()}</div>
+      <div data-eq-fill className="eq-fill absolute inset-0"
+        style={{ clipPath: filled ? "inset(-30% 0% -30% 0%)" : "inset(-30% 100% -30% 0%)" }}>{lines()}</div>
+    </div>
+  );
+}
+
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const gl = useRef<HTMLDivElement>(null);
@@ -55,12 +78,24 @@ export default function Hero() {
     const el = root.current;
     if (!el || prefersReducedMotion()) { setLoaded(true); return; }
     const items = el.querySelectorAll("[data-hero-in]");
+    const lines = el.querySelectorAll("[data-eq-line]");
+    const rule = el.querySelector("[data-rule]");
     gsap.set(items, { autoAlpha: 0, y: 24 });
+    gsap.set(lines, { yPercent: 108 });
+    if (rule) gsap.set(rule, { scaleX: 0 });
     const off = onSiteLoaded(() => {
       setLoaded(true);
-      gsap.to(items, { autoAlpha: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.08, delay: 0.55 });
+      // The sentence rises line by line, the ledger rule draws under it, then the offer settles in.
+      gsap.to(lines, { yPercent: 0, duration: 1.4, ease: "expo.out", stagger: 0.07, delay: 0.1 });
+      if (rule) gsap.to(rule, { scaleX: 1, duration: 1.6, ease: "expo.inOut", delay: 0.35 });
+      gsap.to(items, { autoAlpha: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.08, delay: 0.75 });
     });
-    return () => { off(); gsap.killTweensOf(items); gsap.set(items, { clearProps: "opacity,visibility,transform" }); };
+    return () => {
+      off(); gsap.killTweensOf([items, lines, rule].flatMap((x) => (x ? [...(x instanceof NodeList ? x : [x])] : [])));
+      gsap.set(items, { clearProps: "opacity,visibility,transform" });
+      gsap.set(lines, { clearProps: "transform" });
+      if (rule) gsap.set(rule, { clearProps: "transform" });
+    };
   }, []);
 
   // ── Scroll story (pin + scrub). Built synchronously so pin spacing exists before later sections measure.
@@ -91,15 +126,16 @@ export default function Hero() {
           onRefresh: paint,
         },
       });
-      tl.to(q("[data-scroll-hint]"), { autoAlpha: 0, duration: 0.6 }, 0)
-        // $1 → ×3
+      tl
+        // $1 → ×3, and the value flows across the sentence: "invertís" empties, "recuperar tres" fills.
         .to(st, { morph: 1, duration: 3 }, 1)
-        .to(q("[data-cap='1']"), { autoAlpha: 0, y: -14, duration: 0.7 }, 2.1)
-        .fromTo(q("[data-cap='2']"), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 2.6)
-        // ×3 → V; the headline steps aside
+        .fromTo(q("[data-eq='a'] [data-eq-fill]"), { clipPath: "inset(-30% 0% -30% 0%)" }, { clipPath: "inset(-30% 0% -30% 100%)", duration: 2.2, ease: "power1.inOut" }, 1.2)
+        .fromTo(q("[data-eq='b'] [data-eq-fill]"), { clipPath: "inset(-30% 100% -30% 0%)" }, { clipPath: "inset(-30% 0% -30% 0%)", duration: 2.2, ease: "power1.inOut" }, 1.9)
+        // ×3 → V; the sentence parts around it and the offer steps down
         .to(st, { morph: 2, duration: 3 }, 5)
-        .to(copy.current, { autoAlpha: 0, y: -60, duration: 1.4, ease: "power1.in" }, 5)
-        .to(q("[data-cap='2']"), { autoAlpha: 0, y: -14, duration: 0.7 }, 5)
+        .to(q("[data-eq='a']"), isMobile ? { autoAlpha: 0, y: -40, duration: 1.3, ease: "power1.in" } : { autoAlpha: 0, xPercent: -14, duration: 1.4, ease: "power1.in" }, 5)
+        .to(q("[data-eq='b']"), isMobile ? { autoAlpha: 0, y: 40, duration: 1.3, ease: "power1.in" } : { autoAlpha: 0, xPercent: 14, duration: 1.4, ease: "power1.in" }, 5)
+        .to(copy.current, { autoAlpha: 0, y: 50, duration: 1.2, ease: "power1.in" }, 5)
         .to(q("[data-scrim]"), { autoAlpha: 0, duration: 1.6 }, 5.2)
         // the V fills with footage
         .fromTo(layer.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: "power1.inOut" }, 8.4)
@@ -149,7 +185,13 @@ export default function Hero() {
       try {
         handle = mod.createParticleMorph(host, {
           count: particleBudget(isMobile()),
-          layout: () => (isMobile() ? "behind" : "side"),
+          layout: () => "center",
+          glyphBox: () => {
+            const slot = section.querySelector<HTMLElement>("[data-glyph-slot]");
+            if (!slot) return null;
+            const r = slot.getBoundingClientRect(), hr = host.getBoundingClientRect();
+            return { x: r.left + r.width / 2 - hr.left, y: r.top + r.height / 2 - hr.top, h: r.height };
+          },
           vHeightPx: () => vHeightPx(host.clientWidth, host.clientHeight),
           state: morph.current,
           lite: isMobile(),
@@ -158,9 +200,12 @@ export default function Hero() {
       scene.current = handle;
       cleanups.push(() => { handle.dispose(); scene.current = null; });
 
+      // The slot moves when fonts land or the layout reflows: re-aim the glyph on every refresh.
       const onResize = () => handle.resize();
       window.addEventListener("resize", onResize);
-      cleanups.push(() => window.removeEventListener("resize", onResize));
+      ScrollTrigger.addEventListener("refresh", onResize);
+      document.fonts?.ready.then(() => { if (!disposed) handle.resize(); }).catch(() => {});
+      cleanups.push(() => { window.removeEventListener("resize", onResize); ScrollTrigger.removeEventListener("refresh", onResize); });
 
       gsap.fromTo(host, { autoAlpha: 0 }, { autoAlpha: 1, duration: 2, ease: "power2.out" });
 
@@ -205,7 +250,7 @@ export default function Hero() {
             <AutoVideo {...HERO_VIDEO} className="h-full w-full object-cover object-[50%_30%]" />
           </div>
           <div className="absolute inset-0 bg-[linear-gradient(180deg,color-mix(in_oklab,var(--color-ink)_20%,transparent)_0%,transparent_30%,color-mix(in_oklab,var(--color-ink)_88%,transparent)_100%)]" />
-          {isStatic && <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--color-ink)_0%,color-mix(in_oklab,var(--color-ink)_75%,transparent)_45%,transparent_80%)] max-md:bg-[linear-gradient(180deg,transparent_10%,var(--color-ink)_62%)]" />}
+          {isStatic && <div className="absolute inset-0 bg-[color-mix(in_oklab,var(--color-ink)_72%,transparent)]" />}
         </div>
 
         {/* Gold edge that rides the V mask as it opens. */}
@@ -215,46 +260,61 @@ export default function Hero() {
           </svg>
         )}
 
-        {/* Readability scrim for the headline over the particles. */}
-        {!isStatic && <div data-scrim aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_38%,color-mix(in_oklab,var(--color-ink)_88%,transparent)_62%)] md:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-ink)_72%,transparent)_0%,transparent_52%)]" />}
+        {/* Readability scrim under the offer bar. */}
+        {!isStatic && <div data-scrim aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(180deg,transparent_58%,color-mix(in_oklab,var(--color-ink)_86%,transparent)_86%)]" />}
 
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col px-5 pb-7 pt-24 md:px-10 md:pb-10 md:pt-28">
-          <div ref={copy} className="mt-auto md:my-auto md:max-w-[min(58%,50rem)]">
-            <SplitHeadline as="h1" id="hero-title" trigger="manual" play={loaded} delay={0.2}
-              text={`No somos una agencia decoradora. Somos una agencia de *ventas.*`}
-              className="h1 text-balance text-[clamp(2.9rem,13vw,4.4rem)] md:text-[clamp(3.6rem,6.2vw,6rem)]" />
-            <p data-hero-in className="mt-5 max-w-[44ch] text-[1rem] leading-relaxed text-bone/80 md:mt-7 md:text-[1.15rem]">
-              Te ayudamos a captar clientes para hacer crecer tu negocio mes tras mes, con Meta Ads y TikTok Ads.
-            </p>
-            <div data-hero-in className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center md:mt-9 md:gap-4">
-              <MagneticButton as="link" to="/auditoria" data-cursor="hover"
-                onClick={() => track("hero_cta_clicked", { target: "auditoria" })}
-                className="btn btn-gold group justify-center !px-7 !py-[1.05rem] text-[1rem]">
-                Auditoría gratis de 30 minutos <ArrowRight className="size-5 transition-transform duration-500 group-hover:translate-x-1" />
-              </MagneticButton>
-              <MagneticButton as="link" to="/casos" strength={0.2}
-                onClick={() => track("hero_cta_clicked", { target: "casos" })}
-                className="btn btn-ghost justify-center !px-6 !py-[1.05rem]">
-                Ver casos reales
-              </MagneticButton>
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col px-5 pt-[clamp(4.5rem,11svh,5.5rem)] md:px-10 md:pt-24">
+          {/* The Regla 1‑3 as one sentence running through the glyph (the particles fill [data-glyph-slot]). */}
+          <p className="sr-only">Por cada dólar que invertís, tenés que recuperar tres.</p>
+          <div aria-hidden="true"
+            className="eq flex min-h-0 flex-1 flex-col items-center justify-center gap-[1.4svh] md:grid md:grid-cols-[1fr_auto_1fr] md:gap-[2.2vw]">
+            <Phrase side="a" filled
+              desk={["Por cada", "dólar que", <><em>invertís</em>,</>]}
+              mob={["Por cada dólar", <>que <em>invertís</em>,</>]} />
+            <div data-glyph-slot className="relative h-[min(22svh,58vw)] w-[min(24svh,62vw)] shrink-0 md:h-[min(50svh,30vw)] md:w-[min(52svh,31vw)]">
+              {isStatic && <span className="absolute inset-0 grid place-items-center font-display text-[min(22svh,52vw)] leading-none text-gold md:text-[min(44svh,27vw)]">×3</span>}
             </div>
-            <p data-hero-in className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.85rem] font-medium text-mute md:mt-10 md:text-[0.95rem]">
-              <span><span className="font-bold text-bone">{agency.generated}</span> generados para clientes</span>
-              <span aria-hidden="true" className="size-1 rounded-full bg-gold" />
-              <span>{agency.markets.join(" y ")}</span>
-              <span aria-hidden="true" className="size-1 rounded-full bg-gold" />
-              <span><span className="font-bold text-bone">{agency.clients}</span> clientes activos</span>
-            </p>
+            <Phrase side="b" filled={isStatic}
+              desk={["Tenés que", "recuperar", <><em>tres.</em></>]}
+              mob={["Tenés que", <>recuperar <em>tres.</em></>]} />
+          </div>
+
+          {/* The offer, set like the bottom line of a ledger. */}
+          <div ref={copy} className="relative pb-[4.75rem] pt-[1.5svh] md:pb-[5.5rem] md:pt-6">
+            <span data-rule aria-hidden="true" className="block h-px w-full origin-left bg-[color-mix(in_oklab,var(--color-bone)_16%,transparent)]" />
+            <div className="mt-4 grid gap-4 md:mt-7 md:grid-cols-12 md:items-end md:gap-8">
+              <div className="md:col-span-7">
+                <SplitHeadline as="h1" id="hero-title" trigger="manual" play={loaded} delay={0.45}
+                  text={`No somos una agencia decoradora. Somos una agencia de *ventas.*`}
+                  className="h1 max-w-[22ch] text-balance !leading-[0.92] text-[clamp(1.75rem,min(8vw,4.1svh),2.4rem)] md:max-w-[26ch] md:text-[clamp(2.2rem,3.3vw,3.4rem)]" />
+                <p data-hero-in className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8rem] font-medium text-mute md:mt-4 md:text-[0.9rem]">
+                  <span><span className="font-bold text-bone">{agency.generated}</span> generados para clientes</span>
+                  <span aria-hidden="true" className="hidden size-1 rounded-full bg-gold sm:block" />
+                  <span><span className="font-bold text-bone">{agency.clients}</span> clientes activos</span>
+                  <span aria-hidden="true" className="hidden size-1 rounded-full bg-gold sm:block" />
+                  <span className="hidden sm:inline">{agency.markets.join(" y ")}</span>
+                </p>
+              </div>
+              <div className="md:col-span-5 md:col-start-8 md:justify-self-end">
+                <p data-hero-in className="hidden max-w-[40ch] text-[1.02rem] leading-relaxed text-bone/80 md:block">
+                  Te ayudamos a captar clientes para hacer crecer tu negocio mes tras mes, con Meta Ads y TikTok Ads.
+                </p>
+                <div data-hero-in className="flex items-center gap-3 md:mt-6">
+                  <MagneticButton as="link" to="/auditoria" data-cursor="hover"
+                    onClick={() => track("hero_cta_clicked", { target: "auditoria" })}
+                    className="btn btn-gold group flex-1 justify-center !px-6 !py-[1rem] text-[0.98rem] md:flex-none md:!px-7 md:text-[1rem]">
+                    Auditoría gratis de 30 minutos <ArrowRight className="size-5 transition-transform duration-500 group-hover:translate-x-1" />
+                  </MagneticButton>
+                  <MagneticButton as="link" to="/casos" strength={0.2}
+                    onClick={() => track("hero_cta_clicked", { target: "casos" })}
+                    className="btn btn-ghost hidden justify-center !px-6 !py-[1rem] xl:inline-flex">
+                    Ver casos reales
+                  </MagneticButton>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Narration of the Regla 1‑3 under the glyphs (desktop). */}
-        {!isStatic && (
-          <div aria-hidden="true" className="pointer-events-none absolute bottom-[13%] left-[56%] z-10 hidden md:block">
-            <p data-cap="1" data-hero-in className="h3 text-bone/90">Por cada dólar que <em>invertís</em>,</p>
-            <p data-cap="2" className="h3 invisible absolute left-0 top-0 whitespace-nowrap text-bone/90 opacity-0">tenés que recuperar <em>tres.</em></p>
-          </div>
-        )}
 
         {/* Finale: the manifesto over the full-bleed footage. */}
         {!isStatic && (
@@ -270,15 +330,6 @@ export default function Hero() {
           </div>
         )}
 
-        {!isStatic && (
-          <div data-scroll-hint data-hero-in aria-hidden="true" className="pointer-events-none absolute bottom-10 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-3 text-[0.8rem] font-semibold text-mute md:flex">
-            Deslizá
-            <span className="relative block h-10 w-px overflow-hidden bg-line">
-              <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollhint_2.2s_cubic-bezier(0.83,0,0.17,1)_infinite] bg-gold" />
-            </span>
-            <style>{`@keyframes scrollhint{0%{transform:translateY(-100%)}100%{transform:translateY(200%)}}`}</style>
-          </div>
-        )}
       </section>
     </>
   );

@@ -24,8 +24,11 @@ export type MorphState = { morph: number; dissolve: number };
 
 export type ParticleMorphOptions = {
   count: number;
-  /** "side" keeps the glyphs right of the headline; "behind" places them high and dimmer (mobile). */
-  layout: () => "side" | "behind";
+  /** "side" keeps the glyphs right of the headline; "behind" places them high and dimmer (mobile);
+   *  "center" follows `glyphBox` — a slot in the page layout the glyph should fill. */
+  layout: () => "side" | "behind" | "center";
+  /** For "center": the glyph's box in CSS px relative to the container (centre x/y, height). */
+  glyphBox?: () => { x: number; y: number; h: number } | null;
   /** CSS-pixel height of the V monogram (centred in the canvas). */
   vHeightPx: () => number;
   state: MorphState;
@@ -108,7 +111,7 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
   const BLOOM = opts.lite ? 0.5 : 0.62;
 
   let halfW = 1, halfH = 1, cssH = 1;
-  let layout: "side" | "behind" = "side";
+  let layout: "side" | "behind" | "center" = "side";
 
   function resize() {
     const w = Math.max(1, container.clientWidth);
@@ -125,7 +128,14 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
     halfW = halfH * camera.aspect;
     uniforms.uField.value.set(halfW * 1.6, halfH * 1.6);
     layout = opts.layout();
-    if (layout === "side") {
+    const box = layout === "center" ? opts.glyphBox?.() : null;
+    if (box && box.h > 0) {
+      const k = (2 * halfH) / cssH; // world units per CSS px at the focal plane
+      uniforms.uScaleAB.value = box.h * k;
+      offAB.set((box.x - w / 2) * k, (h / 2 - box.y) * k, 0);
+      uniforms.uSize.value = opts.lite ? 38 : 36;
+      uniforms.uOpacity.value = opts.lite ? 0.78 : 0.84;
+    } else if (layout === "side") {
       const s = Math.min(halfH * 0.95, halfW * 0.5);
       uniforms.uScaleAB.value = s;
       offAB.set(halfW * 0.48, -halfH * 0.02, 0);
@@ -161,7 +171,7 @@ export function createParticleMorph(container: HTMLElement, opts: ParticleMorphO
     const m = opts.state.morph;
     const vLock = Math.min(1, Math.max(0, m - 1.2) / 0.6); // as the V forms, parallax fades so the mask lines up
     mouseW.set(ptr.x * halfW, ptr.y * halfH);
-    uniforms.uMouseForce.value = ptr.force * (layout === "side" ? 1 : 0.6) * (1 - vLock);
+    uniforms.uMouseForce.value = ptr.force * (layout === "behind" ? 0.6 : 1) * (1 - vLock);
     uniforms.uMorph.value = m;
     uniforms.uDissolve.value = opts.state.dissolve;
     camera.position.x = ptr.x * 0.35 * (1 - vLock);

@@ -90,3 +90,13 @@ html.js-motion [data-reveal]:not([data-revealed]) { opacity: 0; transform: trans
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Hero equation (Regla 1‑3): outline underneath, solid fill on top (its clip-path is scrubbed by the hero). */
+.eq [data-eq] { font-family: var(--font-display); text-transform: uppercase; line-height: 0.9; letter-spacing: 0.002em;
+  font-size: min(10.4vw, 5.2svh); }
+@media (min-width: 768px) { .eq [data-eq] { font-size: min(6.3vw, 11.5svh); } }
+.eq em { font-style: normal; }
+.eq-outline { color: transparent; -webkit-text-stroke: 1px color-mix(in oklab, var(--color-bone) 30%, transparent); }
+.eq-outline em { -webkit-text-stroke-color: color-mix(in oklab, var(--color-gold) 55%, transparent); }
+.eq-fill { color: var(--color-bone); }
+.eq-fill em { color: var(--color-gold); }
